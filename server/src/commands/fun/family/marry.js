@@ -163,13 +163,52 @@ export async function execute(interaction, client) {
 
     const network = await getFullFamilyNetwork(serverId, author.id);
     if (network[targetUser.id]) {
-      const payload = buildCard(
-        "That user is already in your family tree! You cannot marry family.",
-        0xed4245,
+      const mutualChildren = new Set(
+        (authorFam.childrenIds || []).filter((c) =>
+          (targetFam.childrenIds || []).includes(c),
+        ),
       );
-      return interaction.reply
-        ? interaction.reply(payload)
-        : interaction.message?.reply(payload);
+      let isCoParentOnly = false;
+      if (mutualChildren.size > 0) {
+        const queue = [author.id];
+        const visited = new Set();
+        let connectedWithoutKids = false;
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          if (curr === targetUser.id) {
+            connectedWithoutKids = true;
+            break;
+          }
+          if (visited.has(curr)) continue;
+          visited.add(curr);
+          const fam = network[curr] || (await getUserFamily(serverId, curr));
+          const neighbors = [];
+          if (fam.partnerId) neighbors.push(fam.partnerId);
+          if (Array.isArray(fam.parentIds)) neighbors.push(...fam.parentIds);
+          if (Array.isArray(fam.stepParentIds)) neighbors.push(...fam.stepParentIds);
+          if (Array.isArray(fam.childrenIds)) {
+            for (const c of fam.childrenIds) {
+              if (!mutualChildren.has(c)) neighbors.push(c);
+            }
+          }
+          for (const n of neighbors) {
+            if (!visited.has(n)) queue.push(n);
+          }
+        }
+        if (!connectedWithoutKids) {
+          isCoParentOnly = true;
+        }
+      }
+
+      if (!isCoParentOnly) {
+        const payload = buildCard(
+          "That user is already in your family tree! You cannot marry family.",
+          0xed4245,
+        );
+        return interaction.reply
+          ? interaction.reply(payload)
+          : interaction.message?.reply(payload);
+      }
     }
 
     const proposalContent = `### 💍 Marriage Proposal\n\n<@${targetUser.id}>, **<@${author.id}>** has gotten down on one knee and proposed to you!\n\nDo you take them as your partner?`;

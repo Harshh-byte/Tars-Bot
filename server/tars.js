@@ -632,6 +632,16 @@ client.on(Events.GuildMemberRemove, async (member) => {
     await deleteUserData(serverId, userId).catch(() => null);
   } catch (e) {}
 });
+client.on(Events.GuildEmojisUpdate, async (guild) => {
+  try {
+    await guild.emojis.fetch();
+  } catch (e) {}
+});
+client.on(Events.GuildStickersUpdate, async (guild) => {
+  try {
+    await guild.stickers.fetch();
+  } catch (e) {}
+});
 
 const app = express();
 app.use(
