@@ -590,7 +590,7 @@ export async function execute(interaction, client) {
       if (i.user.id !== interaction.user.id) {
         return i.reply({
           content: "Use `/help` or `.help` to open your own menu!",
-          ephemeral: true,
+          flags: 64,
         });
       }
 

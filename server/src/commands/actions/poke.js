@@ -121,7 +121,7 @@ export async function execute(interaction, client) {
 
     if (!target) {
       const payload = buildCard("Poking the air? Mention someone to poke.", null, [], EMBED_COLORS.WARNING);
-      return interaction.reply({ ...payload, ephemeral: true });
+      return interaction.reply({ ...payload, flags: 32832 });
     }
 
     if (target.id === sender.id) {
@@ -193,7 +193,7 @@ export async function execute(interaction, client) {
       if (i.user.id !== target.id) {
         return i.reply({
           content: `Hands off! You're not in this poke session.`,
-          ephemeral: true,
+          flags: 64,
         });
       }
 

@@ -107,7 +107,7 @@ export async function execute(interaction, client) {
           unauthorizedRoasts[Math.floor(Math.random() * unauthorizedRoasts.length)];
         return btnInt.reply({
           content: roast,
-          ephemeral: true,
+          flags: 64,
         });
       }
 

@@ -149,7 +149,7 @@ export async function execute(interaction, client) {
     if (interaction.editReply) {
       await interaction.editReply(errPayload).catch(() => null);
     } else if (interaction.reply) {
-      await interaction.reply({ ...errPayload, ephemeral: true }).catch(() => null);
+      await interaction.reply({ ...errPayload, flags: 32832 }).catch(() => null);
     }
   }
 }

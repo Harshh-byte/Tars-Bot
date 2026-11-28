@@ -113,7 +113,7 @@ export async function execute(interaction, client) {
     await interaction
       .followUp({
         content: "Something went wrong while fetching your meme. Try again!",
-        ephemeral: true,
+        flags: 64,
       })
       .catch(() => null);
   }

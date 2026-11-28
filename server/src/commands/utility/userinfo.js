@@ -225,7 +225,7 @@ export async function execute(interaction, client) {
         if (btnInteraction.user.id !== interaction.user.id) {
           return btnInteraction.reply({
             content: "You cannot control this menu.",
-            ephemeral: true,
+            flags: 64,
           });
         }
 

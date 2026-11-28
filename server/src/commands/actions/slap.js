@@ -120,7 +120,7 @@ export async function execute(interaction, client) {
 
     if (!target) {
       const payload = buildCard("Air slapping? Mention someone to hit.", null, [], EMBED_COLORS.WARNING);
-      return interaction.reply({ ...payload, ephemeral: true });
+      return interaction.reply({ ...payload, flags: 32832 });
     }
 
     if (target.id === sender.id) {
@@ -192,7 +192,7 @@ export async function execute(interaction, client) {
       if (i.user.id !== target.id) {
         return i.reply({
           content: `Keep your hands to yourself! Nobody asked you to catch hands.`,
-          ephemeral: true,
+          flags: 64,
         });
       }
 

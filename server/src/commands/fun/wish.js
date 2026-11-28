@@ -1,5 +1,6 @@
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
+import { EMOJI_IDS } from "../../utils/emojis.js";
 
 export const data = {
   name: "wish",
@@ -69,7 +70,13 @@ export async function execute(interaction, client, { buildAiReply }) {
 
     if (replyData.reactions && replyData.reactions.length > 0) {
       for (const emoji of replyData.reactions) {
-        const resolved = client.resolveEmoji(emoji);
+        if (!emoji) continue;
+        const cleanName = emoji.replace(/:/g, "").trim();
+        const customEmoji =
+          EMOJI_IDS[cleanName] ||
+          client.emojis?.cache?.get(cleanName) ||
+          client.emojis?.cache?.find((e) => e.name.toLowerCase() === cleanName.toLowerCase());
+        const resolved = customEmoji || emoji;
         if (resolved) {
           const channel = interaction.channel;
           if (channel) {
@@ -92,7 +99,7 @@ export async function execute(interaction, client, { buildAiReply }) {
     await interaction
       .followUp({
         content: "Something went wrong while processing the wish. Try again!",
-        ephemeral: true,
+        flags: 64,
       })
       .catch(() => null);
   }

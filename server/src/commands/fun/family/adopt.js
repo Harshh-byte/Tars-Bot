@@ -140,6 +140,7 @@ export async function execute(interaction, client) {
         : interaction.message?.reply(payload);
     }
 
+    const authorFam = await getUserFamily(serverId, author.id);
     const targetFam = await getUserFamily(serverId, targetUser.id);
 
     if (authorFam.partnerId === targetUser.id) {
@@ -246,7 +247,7 @@ export async function execute(interaction, client) {
           unauthorizedRoasts[Math.floor(Math.random() * unauthorizedRoasts.length)];
         return btnInt.reply({
           content: roast,
-          ephemeral: true,
+          flags: 64,
         });
       }
 

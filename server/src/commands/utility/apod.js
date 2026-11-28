@@ -287,7 +287,7 @@ export async function execute(interaction, client) {
       if (btnInteraction.user.id !== targetUserId) {
         return btnInteraction.reply({
           content: "Run `/apod` to explore NASA images yourself!",
-          ephemeral: true,
+          flags: 64,
         });
       }
 
@@ -346,7 +346,7 @@ export async function execute(interaction, client) {
       await interaction
         .reply({
           content: "Something went wrong while retrieving NASA APOD.",
-          ephemeral: true,
+          flags: 64,
         })
         .catch(() => null);
     }

@@ -120,7 +120,7 @@ export async function execute(interaction, client) {
 
     if (!target) {
       const payload = buildCard("Shadowboxing? Mention someone to punch.", null, [], EMBED_COLORS.WARNING);
-      return interaction.reply({ ...payload, ephemeral: true });
+      return interaction.reply({ ...payload, flags: 32832 });
     }
 
     if (target.id === sender.id) {
@@ -192,7 +192,7 @@ export async function execute(interaction, client) {
       if (i.user.id !== target.id) {
         return i.reply({
           content: `Sit down before you get hit too!`,
-          ephemeral: true,
+          flags: 64,
         });
       }
 

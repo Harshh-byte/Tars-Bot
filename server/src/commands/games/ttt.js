@@ -187,7 +187,7 @@ async function startGame(interaction, client, opponent) {
       if (opponent.bot) {
         return interaction.reply({
           content: "You cannot challenge other bots to Tic-Tac-Toe!",
-          ephemeral: true,
+          flags: 64,
         });
       }
       if (opponent.id === interaction.user.id) {
@@ -296,7 +296,7 @@ async function startGame(interaction, client, opponent) {
           if (!allowedIds.includes(paInteraction.user.id)) {
             return paInteraction.reply({
               content: "You were not part of this game!",
-              ephemeral: true,
+              flags: 64,
             });
           }
           playAgainCollector.stop("restarted");
@@ -316,7 +316,7 @@ async function startGame(interaction, client, opponent) {
       if (i.user.id !== turnUserId) {
         return i.reply({
           content: `It's not your turn right now! Waiting for <@${turnUserId}>.`,
-          ephemeral: true,
+          flags: 64,
         });
       }
 
@@ -324,7 +324,7 @@ async function startGame(interaction, client, opponent) {
       if (board[moveIdx] !== null) {
         return i.reply({
           content: "That spot is already taken!",
-          ephemeral: true,
+          flags: 64,
         });
       }
 
