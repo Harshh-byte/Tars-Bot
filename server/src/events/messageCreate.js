@@ -156,6 +156,22 @@ export async function execute(message, client, { buildAiReply }) {
       }
 
       let sentMessage = null;
+      const originalMessageReply = message.reply.bind(message);
+      const safeMessageReply = (payload) => {
+        const cleanPayload =
+          typeof payload === "string" ? { content: payload } : { ...payload };
+        cleanPayload.allowedMentions = { parse: [], repliedUser: false };
+        return originalMessageReply(cleanPayload);
+      };
+
+      const proxyMessage = new Proxy(message, {
+        get(target, prop, receiver) {
+          if (prop === "reply") return safeMessageReply;
+          const val = Reflect.get(target, prop, target);
+          return typeof val === "function" ? val.bind(target) : val;
+        },
+      });
+
       const mockInteraction = {
         commandName: commandName,
         user: message.author,
@@ -163,7 +179,7 @@ export async function execute(message, client, { buildAiReply }) {
         guild: message.guild,
         channel: message.channel,
         mentions: message.mentions,
-        message: message,
+        message: proxyMessage,
         isButton: () => false,
         isStringSelectMenu: () => false,
         replied: false,
@@ -202,12 +218,9 @@ export async function execute(message, client, { buildAiReply }) {
           const cleanPayload =
             typeof payload === "string" ? { content: payload } : { ...payload };
           cleanPayload.allowedMentions = { parse: [], repliedUser: false };
-          sentMessage =
-            commandName === "ask" || commandName === "about"
-              ? await message
-                  .reply(cleanPayload)
-                  .catch(() => message.channel.send(cleanPayload))
-              : await message.channel.send(cleanPayload).catch(() => null);
+          sentMessage = await message
+            .reply(cleanPayload)
+            .catch(() => message.channel.send(cleanPayload));
           return sentMessage;
         },
         followUp: async (payload) => {
@@ -217,12 +230,9 @@ export async function execute(message, client, { buildAiReply }) {
           if (sentMessage) {
             return sentMessage.edit(cleanPayload);
           }
-          sentMessage =
-            commandName === "ask" || commandName === "about"
-              ? await message
-                  .reply(cleanPayload)
-                  .catch(() => message.channel.send(cleanPayload))
-              : await message.channel.send(cleanPayload).catch(() => null);
+          sentMessage = await message
+            .reply(cleanPayload)
+            .catch(() => message.channel.send(cleanPayload));
           return sentMessage;
         },
         editReply: async (payload) => {
@@ -233,12 +243,9 @@ export async function execute(message, client, { buildAiReply }) {
           if (sentMessage) {
             return sentMessage.edit(cleanPayload);
           }
-          sentMessage =
-            commandName === "ask" || commandName === "about"
-              ? await message
-                  .reply(cleanPayload)
-                  .catch(() => message.channel.send(cleanPayload))
-              : await message.channel.send(cleanPayload).catch(() => null);
+          sentMessage = await message
+            .reply(cleanPayload)
+            .catch(() => message.channel.send(cleanPayload));
           return sentMessage;
         },
         deleteReply: async () => {
@@ -248,6 +255,7 @@ export async function execute(message, client, { buildAiReply }) {
       };
 
       try {
+        await message.channel.sendTyping().catch(() => null);
         await command.execute(mockInteraction, client, {
           buildAiReply,
         });

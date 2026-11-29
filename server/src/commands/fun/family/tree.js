@@ -717,7 +717,7 @@ export async function execute(interaction, client) {
         }
       }),
     );
-    if (interaction.member) {
+    if (interaction.member && interaction.user?.id === targetUser.id) {
       userMap[targetUser.id] = interaction.member;
     } else if (!userMap[targetUser.id]) {
       userMap[targetUser.id] = targetUser;

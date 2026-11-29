@@ -9,7 +9,11 @@ const SUBREDDITS = [
   "BikiniBottomTwitter",
   "shitposting",
   "memes",
+  "wholesomememes",
+  "me_irl",
 ];
+
+const postedMemeUrls = new Set();
 
 function formatUpvotes(num) {
   if (!num) return "0";
@@ -39,15 +43,21 @@ async function fetchMeme() {
     );
     if (validMemes.length === 0) return null;
 
-    // Sort descending by upvotes so high quality memes come first
     validMemes.sort((a, b) => (b.ups || 0) - (a.ups || 0));
 
-    // Prefer memes with at least 150 upvotes; fall back to top sorted if not enough
-    const qualityMemes = validMemes.filter((m) => (m.ups || 0) >= 150);
-    const candidatePool = qualityMemes.length >= 3 ? qualityMemes : validMemes;
+    const topBatch = validMemes.slice(0, Math.min(30, validMemes.length));
+    const freshBatch = topBatch.filter((m) => !postedMemeUrls.has(m.url));
+    const selectionPool = freshBatch.length > 0 ? freshBatch : topBatch;
 
-    const topTier = candidatePool.slice(0, Math.min(5, candidatePool.length));
-    return topTier[Math.floor(Math.random() * topTier.length)];
+    const chosen = selectionPool[Math.floor(Math.random() * selectionPool.length)];
+    if (chosen?.url) {
+      postedMemeUrls.add(chosen.url);
+      if (postedMemeUrls.size > 200) {
+        const oldest = postedMemeUrls.values().next().value;
+        postedMemeUrls.delete(oldest);
+      }
+    }
+    return chosen;
   } catch (err) {
     logger.warn(`Failed to fetch auto-meme: ${err.message}`);
     return null;

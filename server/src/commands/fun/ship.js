@@ -189,41 +189,90 @@ export async function execute(interaction, client) {
     const percentage = calculateShipScore(target1.id, target2.id);
     const { title, comment } = getLoveRating(percentage);
 
-    const canvas = createCanvas(700, 250);
+    const width = 800;
+    const height = 280;
+    const scale = 2;
+    const canvas = createCanvas(width * scale, height * scale);
     const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
 
-    let centerIcon = "❤️";
-    if (percentage === 100) centerIcon = "💖";
-    else if (percentage >= 85) centerIcon = "💕";
-    else if (percentage >= 70) centerIcon = "❤️";
-    else if (percentage >= 50) centerIcon = "💗";
-    else if (percentage >= 30) centerIcon = "💛";
-    else centerIcon = "💔";
-
-    const gradient = ctx.createLinearGradient(0, 0, 700, 250);
-    if (percentage >= 70) {
-      gradient.addColorStop(0, "#2b0a1f");
-      gradient.addColorStop(0.5, "#4a0e2e");
-      gradient.addColorStop(1, "#1c0413");
-    } else if (percentage >= 40) {
-      gradient.addColorStop(0, "#1e102a");
-      gradient.addColorStop(0.5, "#2a0845");
-      gradient.addColorStop(1, "#12051f");
+    let primaryColor = "#ff2a6d";
+    let glowColor = "rgba(255, 42, 109, 0.4)";
+    if (percentage === 100) {
+      primaryColor = "#ffd700";
+      glowColor = "rgba(255, 215, 0, 0.45)";
+    } else if (percentage >= 75) {
+      primaryColor = "#ff2a6d";
+      glowColor = "rgba(255, 42, 109, 0.4)";
+    } else if (percentage >= 50) {
+      primaryColor = "#a855f7";
+      glowColor = "rgba(168, 85, 247, 0.35)";
+    } else if (percentage >= 25) {
+      primaryColor = "#3b82f6";
+      glowColor = "rgba(59, 130, 246, 0.3)";
     } else {
-      gradient.addColorStop(0, "#0c1524");
-      gradient.addColorStop(0.5, "#182238");
-      gradient.addColorStop(1, "#070c17");
+      primaryColor = "#ef4444";
+      glowColor = "rgba(239, 68, 68, 0.4)";
     }
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 700, 250);
 
-    ctx.fillStyle =
-      percentage >= 50
-        ? "rgba(255, 105, 180, 0.05)"
-        : "rgba(114, 137, 218, 0.05)";
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, "#10081c");
+    bgGrad.addColorStop(0.5, "#1b0d26");
+    bgGrad.addColorStop(1, "#090510");
+    ctx.fillStyle = bgGrad;
     ctx.beginPath();
-    ctx.arc(350, 125, 180, 0, Math.PI * 2);
+    ctx.roundRect(0, 0, width, height, 24);
     ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(1, 1, width - 2, height - 2, 24);
+    ctx.stroke();
+
+    const radGlow = ctx.createRadialGradient(400, 110, 10, 400, 110, 240);
+    radGlow.addColorStop(0, glowColor);
+    radGlow.addColorStop(1, "transparent");
+    ctx.fillStyle = radGlow;
+    ctx.beginPath();
+    ctx.arc(400, 110, 240, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.strokeStyle = glowColor;
+    ctx.lineWidth = 2.5;
+    if (percentage < 25) {
+      ctx.beginPath();
+      ctx.moveTo(215, 105);
+      ctx.lineTo(290, 88);
+      ctx.moveTo(510, 88);
+      ctx.lineTo(585, 105);
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.moveTo(287, 83);
+      ctx.lineTo(295, 93);
+      ctx.moveTo(295, 83);
+      ctx.lineTo(287, 93);
+      ctx.moveTo(507, 83);
+      ctx.lineTo(515, 93);
+      ctx.moveTo(515, 83);
+      ctx.lineTo(507, 93);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(215, 105);
+      ctx.quadraticCurveTo(280, 80, 355, 95);
+      ctx.moveTo(445, 95);
+      ctx.quadraticCurveTo(520, 80, 585, 105);
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+    }
+    ctx.restore();
 
     const avatarUrl1 = target1.displayAvatarURL({
       extension: "png",
@@ -239,119 +288,204 @@ export async function execute(interaction, client) {
       loadImage(avatarUrl2).catch(() => null),
     ]);
 
-    let ringColor = "#5865f2";
-    if (percentage === 100) ringColor = "#ffd700";
-    else if (percentage >= 80) ringColor = "#ff0055";
-    else if (percentage >= 50) ringColor = "#ff4081";
-    else if (percentage >= 25) ringColor = "#ff9800";
+    const target1Member = interaction.guild?.members?.cache?.get(target1.id);
+    const target2Member = interaction.guild?.members?.cache?.get(target2.id);
+    const name1 = getShortDisplayName(target1, target1Member);
+    const name2 = getShortDisplayName(target2, target2Member);
 
-    if (avatar1Img) {
+    const drawAvatarNode = (img, cx, cy, radius, label) => {
       ctx.save();
-      ctx.shadowColor = ringColor;
-      ctx.shadowBlur = 18;
+      ctx.shadowColor = primaryColor;
+      ctx.shadowBlur = 20;
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(130, 110, 67, 0, Math.PI * 2);
-      ctx.strokeStyle = ringColor;
-      ctx.lineWidth = 5;
+      ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(130, 110, 65, 0, Math.PI * 2, true);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(avatar1Img, 65, 45, 130, 130);
-      ctx.restore();
-    }
+      if (img) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, cx - radius, cy - radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
 
-    if (avatar2Img) {
       ctx.save();
-      ctx.shadowColor = ringColor;
-      ctx.shadowBlur = 18;
+      ctx.font = "600 15px sans-serif";
+      const textWidth = ctx.measureText(label).width;
+      const pillW = Math.max(textWidth + 24, 90);
+      const pillH = 26;
+      const pillX = cx - pillW / 2;
+      const pillY = cy + radius + 14;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(570, 110, 67, 0, Math.PI * 2);
-      ctx.strokeStyle = ringColor;
-      ctx.lineWidth = 5;
+      ctx.roundRect(pillX, pillY, pillW, pillH, 13);
+      ctx.fill();
       ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, pillY + pillH / 2);
       ctx.restore();
+    };
+
+    drawAvatarNode(avatar1Img, 150, 105, 62, name1);
+    drawAvatarNode(avatar2Img, 650, 105, 62, name2);
+
+    const heartX = 400;
+    const heartY = 62;
+    const heartSize = 88;
+
+    const heartGrad = ctx.createLinearGradient(
+      heartX,
+      heartY,
+      heartX,
+      heartY + heartSize,
+    );
+    heartGrad.addColorStop(0, "#ffffff");
+    heartGrad.addColorStop(0.35, primaryColor);
+    heartGrad.addColorStop(1, primaryColor);
+
+    if (percentage < 25) {
+      const gap = 3.5;
+      const topCurveHeight = heartSize * 0.3;
 
       ctx.save();
+      ctx.shadowColor = primaryColor;
+      ctx.shadowBlur = 28;
+      ctx.fillStyle = heartGrad;
       ctx.beginPath();
-      ctx.arc(570, 110, 65, 0, Math.PI * 2, true);
+      ctx.moveTo(heartX - gap, heartY + topCurveHeight);
+      ctx.bezierCurveTo(heartX - gap, heartY, heartX - heartSize / 2 - gap, heartY, heartX - heartSize / 2 - gap, heartY + topCurveHeight);
+      ctx.bezierCurveTo(heartX - heartSize / 2 - gap, heartY + (heartSize + topCurveHeight) / 2, heartX - gap, heartY + (heartSize + topCurveHeight) / 1.4, heartX - gap, heartY + heartSize);
+      ctx.lineTo(heartX - gap - 6, heartY + heartSize * 0.72);
+      ctx.lineTo(heartX - gap + 5, heartY + heartSize * 0.50);
+      ctx.lineTo(heartX - gap - 6, heartY + heartSize * 0.28);
+      ctx.lineTo(heartX - gap, heartY + topCurveHeight);
       ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(avatar2Img, 505, 45, 130, 130);
+      ctx.fill();
       ctx.restore();
+
+      const offsetRightY = 3.5;
+      ctx.save();
+      ctx.shadowColor = primaryColor;
+      ctx.shadowBlur = 28;
+      ctx.fillStyle = heartGrad;
+      ctx.beginPath();
+      ctx.moveTo(heartX + gap, heartY + topCurveHeight + offsetRightY);
+      ctx.lineTo(heartX + gap - 6, heartY + heartSize * 0.28 + offsetRightY);
+      ctx.lineTo(heartX + gap + 5, heartY + heartSize * 0.50 + offsetRightY);
+      ctx.lineTo(heartX + gap - 6, heartY + heartSize * 0.72 + offsetRightY);
+      ctx.lineTo(heartX + gap, heartY + heartSize + offsetRightY);
+      ctx.bezierCurveTo(heartX + gap, heartY + (heartSize + topCurveHeight) / 1.4 + offsetRightY, heartX + heartSize / 2 + gap, heartY + (heartSize + topCurveHeight) / 2 + offsetRightY, heartX + heartSize / 2 + gap, heartY + topCurveHeight + offsetRightY);
+      ctx.bezierCurveTo(heartX + heartSize / 2 + gap, heartY + offsetRightY, heartX + gap, heartY + offsetRightY, heartX + gap, heartY + topCurveHeight + offsetRightY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    } else {
+      const drawHeart = (x, y, size, fill) => {
+        ctx.save();
+        ctx.shadowColor = primaryColor;
+        ctx.shadowBlur = 28;
+        ctx.beginPath();
+        const topCurveHeight = size * 0.3;
+        ctx.moveTo(x, y + topCurveHeight);
+        ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+        ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
+        ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+        ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawHeart(heartX, heartY, heartSize, heartGrad);
     }
 
-    ctx.font = "bold 44px sans-serif";
+    ctx.save();
+    ctx.font = "bold 21px sans-serif";
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
-    ctx.fillText(`${percentage}%`, 350, 115);
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.7)";
+    ctx.shadowBlur = 6;
+    ctx.fillText(`${percentage}%`, heartX, heartY + heartSize * 0.46);
+    ctx.restore();
 
-    const barX = 180;
-    const barY = 190;
-    const barW = 340;
-    const barH = 24;
-    const cornerRadius = 12;
+    const barX = 250;
+    const barY = 195;
+    const barW = 300;
+    const barH = 16;
+    const r = 8;
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
     ctx.beginPath();
-    ctx.roundRect(barX, barY, barW, barH, cornerRadius);
+    ctx.roundRect(barX, barY, barW, barH, r);
     ctx.fill();
 
     if (percentage > 0) {
-      const fillWidth = (barW * percentage) / 100;
-
+      const fillW = Math.max((barW * percentage) / 100, r * 2);
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(barX, barY, barW, barH, cornerRadius);
+      ctx.roundRect(barX, barY, barW, barH, r);
       ctx.clip();
 
-      const fillGradient = ctx.createLinearGradient(
-        barX,
-        0,
-        barX + fillWidth,
-        0,
-      );
-      if (percentage >= 70) {
-        fillGradient.addColorStop(0, "#ff0055");
-        fillGradient.addColorStop(1, "#ff5599");
-      } else if (percentage >= 40) {
-        fillGradient.addColorStop(0, "#ff2a6d");
-        fillGradient.addColorStop(1, "#ff62a5");
-      } else {
-        fillGradient.addColorStop(0, "#3f51b5");
-        fillGradient.addColorStop(1, "#7986cb");
-      }
+      const grad = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
+      grad.addColorStop(0, primaryColor);
+      grad.addColorStop(1, "#ffffff");
+      ctx.fillStyle = grad;
+      ctx.shadowColor = primaryColor;
+      ctx.shadowBlur = 12;
+      ctx.fillRect(barX, barY, fillW, barH);
+      ctx.restore();
 
-      ctx.fillStyle = fillGradient;
-      ctx.fillRect(barX, barY, fillWidth, barH);
+      ctx.save();
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(barX + fillW - 2, barY + barH / 2, 5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
     const imageBuffer = await canvas.toBuffer("image/png");
     const attachment = new AttachmentBuilder(imageBuffer, { name: "ship.png" });
 
-    const target1Member = interaction.guild?.members?.cache?.get(target1.id);
-    const target2Member = interaction.guild?.members?.cache?.get(target2.id);
-
-    const name1 = getShortDisplayName(target1, target1Member);
-    const name2 = getShortDisplayName(target2, target2Member);
-
     const shipName =
       name1.slice(0, Math.ceil(name1.length / 2)) +
       name2.slice(Math.floor(name2.length / 2));
 
+    const embedColor =
+      percentage === 100
+        ? 0xffd700
+        : percentage >= 75
+          ? 0xff2a6d
+          : percentage >= 50
+            ? 0xa855f7
+            : percentage >= 25
+              ? 0x3b82f6
+              : 0xef4444;
+
     const embed = new EmbedBuilder()
-      .setTitle(`${name1}  x  ${name2}`)
+      .setAuthor({
+        name: `💘 ${name1}  x  ${name2}`,
+      })
       .setDescription(
-        `**Ship Name:** \`${shipName}\`\n` +
-          `**Love Meter:** \`${percentage}%\` \n\n` +
-          `### ${title}\n*${comment}*`,
+        `> **Ship Name:** \`${shipName}\`\n` +
+          `> **Compatibility:** \`${percentage}%\`\n\n` +
+          `### ${title}\n` +
+          `> *${comment}*`,
       )
-      .setColor(percentage > 50 ? 0xff4081 : 0x7289da)
+      .setColor(embedColor)
       .setImage("attachment://ship.png");
 
     await interaction.reply({ embeds: [embed], files: [attachment] });

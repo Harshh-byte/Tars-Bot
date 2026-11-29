@@ -66,12 +66,12 @@ export const data = {
 async function sendResponse(interaction, payload, autoDeleteMs = 0) {
   try {
     let sent = null;
-    if (interaction.deferred || interaction.replied) {
+    if (interaction.channel?.send) {
+      sent = await interaction.channel.send(payload);
+    } else if (interaction.deferred || interaction.replied) {
       sent = await interaction.editReply(payload);
     } else if (typeof interaction.reply === "function") {
       sent = await interaction.reply(payload);
-    } else if (interaction.channel?.send) {
-      sent = await interaction.channel.send(payload);
     }
 
     if (autoDeleteMs > 0 && sent && typeof sent.delete === "function") {
@@ -240,6 +240,9 @@ export async function execute(interaction, client) {
     const triggerId = triggerMsg?.id || interaction.id;
     if (triggerId) {
       messagesToDelete = messagesToDelete.filter((m) => m.id !== triggerId);
+    }
+    if (triggerMsg && typeof triggerMsg.delete === "function") {
+      await triggerMsg.delete().catch(() => {});
     }
 
     if (filterType === "bot" || filterType === "bots") {

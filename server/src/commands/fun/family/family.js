@@ -62,9 +62,9 @@ export async function execute(interaction, client) {
         if (u) userMap[id] = u;
       }),
     );
-    if (interaction.member) {
+    if (interaction.member && interaction.user?.id === targetUser.id) {
       userMap[targetUser.id] = interaction.member;
-    } else {
+    } else if (!userMap[targetUser.id]) {
       userMap[targetUser.id] = targetUser;
     }
 
@@ -102,8 +102,14 @@ export async function execute(interaction, client) {
       ? siblingsUsers.map((s) => `<@${s.id}>`).join(", ")
       : "*None*";
 
+    let targetMember = null;
+    if (interaction.guild) {
+      targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+    }
+    const displayName = targetMember?.displayName || targetUser.displayName || targetUser.username;
+
     const contentText =
-      `### 🌳 Family: ${targetUser.displayName || targetUser.username}\n\n` +
+      `### 🌳 Family: ${displayName}\n\n` +
       `> 💍 **Spouse:** ${spouseText}\n` +
       `> 👨‍👩‍👧 **${parentLabel}:** ${parentsText}${stepParentsText}\n` +
       `> 🧒 **${childLabel} (${childrenUsers.length}):** ${childrenText}\n` +
