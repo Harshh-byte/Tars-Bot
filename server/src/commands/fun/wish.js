@@ -25,6 +25,7 @@ export const data = {
 export async function execute(interaction, client, { buildAiReply }) {
   const targetUser = interaction.options.getUser("user") || interaction.user;
   const event = interaction.options.getString("event") || "birthday";
+  const isSelf = targetUser.id === interaction.user.id;
   const isBotTarget = targetUser.id === client.user.id;
 
   try {
