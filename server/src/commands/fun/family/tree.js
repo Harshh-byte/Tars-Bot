@@ -3,7 +3,7 @@ import { createCanvas, loadImage } from "@napi-rs/canvas";
 import path from "node:path";
 import logger from "../../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { getFullFamilyNetwork } from "../../../services/database.js";
+import { resolveActiveFamilyNetwork } from "../../../utils/familyResolver.js";
 
 export const data = {
   name: "tree",
@@ -686,42 +686,36 @@ export async function execute(interaction, client) {
       return interaction.editReply ? interaction.editReply(errorPayload) : interaction.reply(errorPayload);
     }
 
-    const network = await getFullFamilyNetwork(serverId, targetUser.id);
-    const memberIds = Object.keys(network);
-
-    const fetchUserSafe = async (id) => {
-      let u = interaction.guild?.members?.cache?.get(id) || client.users?.cache?.get(id);
-      if (!u && interaction.guild) {
-        u = await interaction.guild.members.fetch(id).catch(() => null);
-      }
-      if (!u) {
-        u = await client.users.fetch(id).catch(() => null);
-      }
-      return u;
-    };
-
-    const userMap = {};
-    await Promise.all(
-      memberIds.map(async (id) => {
-        const u = await fetchUserSafe(id);
-        if (u) {
-          userMap[id] = u;
-          const avatarUrl = (typeof u.displayAvatarURL === "function")
-            ? u.displayAvatarURL({ extension: "png", size: 128 })
-            : (u.user ? u.user.displayAvatarURL({ extension: "png", size: 128 }) : null);
-
-          if (avatarUrl) {
-            u.cachedAvatarUrl = avatarUrl;
-            u.cachedAvatarImg = await loadImage(avatarUrl).catch(() => null);
-          }
-        }
-      }),
+    const { network, userMap } = await resolveActiveFamilyNetwork(
+      interaction.guild,
+      client,
+      serverId,
+      targetUser.id,
+      false,
     );
     if (interaction.member && interaction.user?.id === targetUser.id) {
       userMap[targetUser.id] = interaction.member;
     } else if (!userMap[targetUser.id]) {
       userMap[targetUser.id] = targetUser;
     }
+
+    await Promise.all(
+      Object.keys(network).map(async (id) => {
+        const u = userMap[id];
+        if (!u) return;
+        const avatarUrl =
+          typeof u.displayAvatarURL === "function"
+            ? u.displayAvatarURL({ extension: "png", size: 128 })
+            : u.user
+              ? u.user.displayAvatarURL({ extension: "png", size: 128 })
+              : null;
+
+        if (avatarUrl) {
+          u.cachedAvatarUrl = avatarUrl;
+          u.cachedAvatarImg = await loadImage(avatarUrl).catch(() => null);
+        }
+      }),
+    );
 
     const canvasBuffer = await renderFullFamilyCanvas(targetUser.id, network, userMap);
     const attachment = new AttachmentBuilder(canvasBuffer, { name: "family-tree.png" });

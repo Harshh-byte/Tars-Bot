@@ -1,6 +1,7 @@
 import logger from "../../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { getAllSiblings, getFullFamilyNetwork } from "../../../services/database.js";
+import { getAllSiblings } from "../../../services/database.js";
+import { resolveActiveFamilyNetwork } from "../../../utils/familyResolver.js";
 
 export const data = {
   name: "family",
@@ -44,24 +45,14 @@ export async function execute(interaction, client) {
       return interaction.editReply ? interaction.editReply(errorPayload) : interaction.reply(errorPayload);
     }
 
-    const network = await getFullFamilyNetwork(serverId, targetUser.id);
-    const memberIds = Object.keys(network);
-
-    const fetchUserSafe = async (id) => {
-      if (interaction.guild) {
-        const member = await interaction.guild.members.fetch({ user: id, force: true }).catch(() => null);
-        if (member) return member;
-      }
-      return client.users.fetch(id, { force: true }).catch(() => null);
-    };
-
-    const userMap = {};
-    await Promise.all(
-      memberIds.map(async (id) => {
-        const u = await fetchUserSafe(id);
-        if (u) userMap[id] = u;
-      }),
+    const { network, userMap } = await resolveActiveFamilyNetwork(
+      interaction.guild,
+      client,
+      serverId,
+      targetUser.id,
+      true,
     );
+    const memberIds = Object.keys(network);
     if (interaction.member && interaction.user?.id === targetUser.id) {
       userMap[targetUser.id] = interaction.member;
     } else if (!userMap[targetUser.id]) {

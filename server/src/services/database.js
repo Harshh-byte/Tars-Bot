@@ -721,50 +721,63 @@ export async function getFullFamilyNetwork(serverId, startUserId) {
 }
 
 export async function removeUserFromFamily(serverId, userId) {
-  if (!serverId || !userId) return;
+  if (!serverId || !userId || serverId === "DM") return;
 
-  const famRef = db.collection("servers").doc(serverId).collection("families").doc(userId);
+  const familiesCol = db.collection("servers").doc(serverId).collection("families");
+  const famRef = familiesCol.doc(userId);
   const famDoc = await famRef.get();
   if (!famDoc.exists) return;
 
   const famData = famDoc.data() || {};
-  const batch = db.batch();
+  const updatesByDocId = new Map();
 
-  // 1. If married, remove spouse link on partner
+  const queueUpdate = (targetId, fields) => {
+    if (!targetId || targetId === userId) return;
+    const existing = updatesByDocId.get(targetId) || {};
+    updatesByDocId.set(targetId, { ...existing, ...fields });
+  };
+
   if (famData.partnerId) {
-    const partnerRef = db.collection("servers").doc(serverId).collection("families").doc(famData.partnerId);
-    batch.update(partnerRef, {
+    queueUpdate(famData.partnerId, {
       partnerId: null,
       marriedAt: null,
       updatedAt: FieldValue.serverTimestamp(),
     });
   }
 
-  // 2. If child of parents, remove user from parents' childrenIds
-  if (Array.isArray(famData.parentIds)) {
-    for (const pId of famData.parentIds) {
-      const parentRef = db.collection("servers").doc(serverId).collection("families").doc(pId);
-      batch.update(parentRef, {
-        childrenIds: FieldValue.arrayRemove(userId),
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    }
+  const parentIds = new Set([
+    ...(Array.isArray(famData.parentIds) ? famData.parentIds : []),
+    ...(Array.isArray(famData.stepParentIds) ? famData.stepParentIds : []),
+  ]);
+  for (const pId of parentIds) {
+    queueUpdate(pId, {
+      childrenIds: FieldValue.arrayRemove(userId),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
   }
 
-  // 3. If parent of children, remove user from children's parentIds
-  if (Array.isArray(famData.childrenIds)) {
-    for (const cId of famData.childrenIds) {
-      const childRef = db.collection("servers").doc(serverId).collection("families").doc(cId);
-      batch.update(childRef, {
-        parentIds: FieldValue.arrayRemove(userId),
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    }
+  const childrenIds = Array.isArray(famData.childrenIds) ? famData.childrenIds : [];
+  for (const cId of childrenIds) {
+    queueUpdate(cId, {
+      parentIds: FieldValue.arrayRemove(userId),
+      stepParentIds: FieldValue.arrayRemove(userId),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
   }
 
-  // 4. Delete user's family document
+  const targetIds = Array.from(updatesByDocId.keys());
+  const existingSnapshots = await Promise.all(
+    targetIds.map((id) => familiesCol.doc(id).get()),
+  );
+
+  const batch = db.batch();
+  existingSnapshots.forEach((snap, idx) => {
+    if (snap.exists) {
+      batch.update(snap.ref, updatesByDocId.get(targetIds[idx]));
+    }
+  });
+
   batch.delete(famRef);
-
   await batch.commit();
 }
 

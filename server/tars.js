@@ -28,6 +28,7 @@ import * as messageCreateEvent from "./src/events/messageCreate.js";
 import * as guildCreateEvent from "./src/events/guildCreate.js";
 import * as guildDeleteEvent from "./src/events/guildDelete.js";
 import * as guildMemberAddEvent from "./src/events/guildMemberAdd.js";
+import * as guildMemberRemoveEvent from "./src/events/guildMemberRemove.js";
 import { initReminderManager } from "./src/services/reminder.js";
 import { initAutoMemeService } from "./src/services/automeme.js";
 import { initAutoAvatarService } from "./src/services/autoavatar.js";
@@ -625,9 +626,11 @@ client.on(Events.GuildMemberAdd, (member) =>
   guildMemberAddEvent.execute(member, client),
 );
 client.on(Events.GuildMemberRemove, async (member) => {
+  await guildMemberRemoveEvent.execute(member, client);
   try {
-    const serverId = member.guild.id;
-    const userId = member.user.id;
+    const serverId = member?.guild?.id;
+    const userId = member?.id || member?.user?.id;
+    if (!serverId || !userId) return;
     const { deleteUserData } = await import("./src/services/database.js");
     await deleteUserData(serverId, userId).catch(() => null);
   } catch (e) {}
