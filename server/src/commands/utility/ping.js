@@ -5,8 +5,12 @@ export const data = {
 };
 
 export async function execute(interaction, client) {
-  const gatewayLatency = Date.now() - interaction.createdTimestamp;
-  let totalSeconds = Math.floor(client.uptime / 1000);
+  const createdTs =
+    interaction.createdTimestamp ??
+    interaction.message?.createdTimestamp ??
+    Date.now();
+  const gatewayLatency = Math.max(0, Date.now() - createdTs);
+  let totalSeconds = Math.floor((client.uptime || 0) / 1000);
   const days = Math.floor(totalSeconds / 86400);
   totalSeconds %= 86400;
   const hours = Math.floor(totalSeconds / 3600);

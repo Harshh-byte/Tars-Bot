@@ -174,6 +174,7 @@ export async function execute(message, client, { buildAiReply }) {
 
       const mockInteraction = {
         commandName: commandName,
+        createdTimestamp: message.createdTimestamp,
         user: message.author,
         member: message.member,
         guild: message.guild,
