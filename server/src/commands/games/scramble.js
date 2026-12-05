@@ -90,14 +90,14 @@ function scrambleWord(word) {
 
 function generateHint(word) {
   const len = word.length;
-  const revealIndex1 = 0;
-  const revealIndex2 = Math.floor(len / 2);
+  const revealIndices = new Set([0, Math.floor(len / 2)]);
+  if (len >= 6) {
+    revealIndices.add(len - 1);
+  }
 
   return word
     .split("")
-    .map((char, i) =>
-      i === revealIndex1 || i === revealIndex2 ? `**${char}**` : "`_`",
-    )
+    .map((char, i) => (revealIndices.has(i) ? `**${char}**` : "`_`"))
     .join(" ");
 }
 
@@ -111,60 +111,49 @@ async function sendAndFetchReply(interaction, payload) {
 
 async function fetchScrambleWord(category = "general", difficulty = null) {
   let minLen = 4;
-  let maxLen = 10;
+  let maxLen = 7;
   if (difficulty === "easy") {
     minLen = 4;
     maxLen = 5;
   } else if (difficulty === "medium") {
     minLen = 6;
-    maxLen = 8;
+    maxLen = 7;
   } else if (difficulty === "hard") {
-    minLen = 9;
-    maxLen = 14;
+    minLen = 8;
+    maxLen = 11;
   }
   const lenRegex = new RegExp(`^[A-Z]{${minLen},${maxLen}}$`);
 
   try {
-    const res = await fetch(
-      "https://random-word-api.herokuapp.com/word?number=15",
-    );
-    if (res.ok) {
-      const words = await res.json();
-      const validWords = words
-        .map((w) => w.toUpperCase())
-        .filter((w) => lenRegex.test(w));
-
-      if (validWords.length > 0) {
-        const selected =
-          validWords[Math.floor(Math.random() * validWords.length)];
-        return { word: selected, scrambled: null };
-      }
-    }
-  } catch (err) {
-    logger.warn(`Random Word API fetch failed: ${err.message}`);
-  }
-
-  try {
     const topicMap = {
-      general: "dictionary",
+      general: "everyday",
       animals: "animal",
-      tech: "technology",
+      tech: "computer",
       food: "food",
       countries: "country",
     };
-    const topic = topicMap[category] || "dictionary";
+    const topic = topicMap[category] || "everyday";
     const res = await fetch(
-      `https://api.datamuse.com/words?ml=${topic}&max=50`,
+      `https://api.datamuse.com/words?ml=${topic}&md=f&max=100`,
     );
     if (res.ok) {
       const words = await res.json();
-      const validWords = words
-        .map((w) => w.word.toUpperCase())
+      const getFreq = (item) => {
+        const fTag = (item.tags || []).find((t) => t.startsWith("f:"));
+        return fTag ? parseFloat(fTag.slice(2)) : 0;
+      };
+      const commonWords = words
+        .filter((item) => getFreq(item) >= 5)
+        .map((item) => item.word.toUpperCase())
         .filter((w) => lenRegex.test(w));
 
-      if (validWords.length > 0) {
-        const selected =
-          validWords[Math.floor(Math.random() * validWords.length)];
+      const pool =
+        commonWords.length > 0
+          ? commonWords
+          : words.map((w) => w.word.toUpperCase()).filter((w) => lenRegex.test(w));
+
+      if (pool.length > 0) {
+        const selected = pool[Math.floor(Math.random() * pool.length)];
         return { word: selected, scrambled: null };
       }
     }
@@ -173,12 +162,22 @@ async function fetchScrambleWord(category = "general", difficulty = null) {
   }
 
   const fallbackWords = [
-    "CHALLENGE",
-    "DISCOVERY",
-    "EXPLORER",
-    "DEVELOPER",
-    "JAVASCRIPT",
-    "SOLUTION",
+    "APPLE",
+    "TIGER",
+    "MUSIC",
+    "PIZZA",
+    "CLOUD",
+    "OCEAN",
+    "PLANET",
+    "COFFEE",
+    "GUITAR",
+    "LAPTOP",
+    "FOREST",
+    "ROCKET",
+    "BANANA",
+    "MONKEY",
+    "KEYBOARD",
+    "ELEPHANT",
   ];
   const matchingFallbacks = fallbackWords.filter((w) => lenRegex.test(w));
   const pool = matchingFallbacks.length > 0 ? matchingFallbacks : fallbackWords;
