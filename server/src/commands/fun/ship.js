@@ -73,18 +73,7 @@ function getLoveRating(percentage) {
   };
 }
 
-function calculateShipScore(id1, id2) {
-  const ownerId = process.env.OWNER_ID;
-  const herId = process.env.HER_ID;
-
-  if (ownerId && herId) {
-    const isOwner = id1 === ownerId || id2 === ownerId;
-    const isHer = id1 === herId || id2 === herId;
-
-    if (isOwner && isHer) return 100;
-    if (isHer) return 0;
-  }
-
+function calculateShipScore() {
   return Math.floor(Math.random() * 101);
 }
 

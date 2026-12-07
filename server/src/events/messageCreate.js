@@ -208,7 +208,18 @@ export async function execute(message, client, { buildAiReply }) {
             const channelMention = message.mentions.channels.first();
             return channelMention || null;
           },
-          getString: () => args.join(" ") || null,
+          getString: (name) => {
+            if (name === "reason" || name === "event") {
+              let text = args.join(" ");
+              if (targetUser?.id) {
+                text = text
+                  .replace(new RegExp(`<@!?${targetUser.id}>`, "g"), "")
+                  .replace(new RegExp(`\\b${targetUser.id}\\b`, "g"), "");
+              }
+              return text.trim() || null;
+            }
+            return args.join(" ") || null;
+          },
         },
         deferReply: async () => {
           mockInteraction.deferred = true;
