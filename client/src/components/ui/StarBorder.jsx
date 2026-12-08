@@ -19,7 +19,9 @@ export default function StarBorder({
           animationDuration: speed,
         }}
       />
-      <div className={`relative z-10 w-full h-full bg-ds-card px-6 py-3.5 flex items-center justify-center gap-2.5 font-display text-xs uppercase tracking-wider text-ds-text ${innerClassName}`}>
+      <div
+        className={`relative z-10 w-full h-full bg-ds-card px-6 py-3.5 flex items-center justify-center gap-2.5 font-display text-xs uppercase tracking-wider text-ds-text ${innerClassName}`}
+      >
         {children}
       </div>
     </Component>

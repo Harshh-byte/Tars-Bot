@@ -15,7 +15,9 @@ async function setFallbackAvatar(client) {
     }
   } catch (fallbackErr) {
     if (fallbackErr.status !== 429 && !fallbackErr.message?.includes("429")) {
-      logger.error(`[AutoAvatar] Failed to apply fallback avatar: ${fallbackErr.message}`);
+      logger.error(
+        `[AutoAvatar] Failed to apply fallback avatar: ${fallbackErr.message}`,
+      );
     }
   }
 }
@@ -38,7 +40,11 @@ async function fetchTodaysNasaApod() {
     let imageUrl = null;
     if (apod.media_type === "image") {
       imageUrl = apod.hdurl || apod.url;
-    } else if (apod.media_type === "video" && apod.hdurl && /\.(jpg|jpeg|png|webp)(\?.*)?$/i.test(apod.hdurl)) {
+    } else if (
+      apod.media_type === "video" &&
+      apod.hdurl &&
+      /\.(jpg|jpeg|png|webp)(\?.*)?$/i.test(apod.hdurl)
+    ) {
       imageUrl = apod.hdurl;
     }
 
@@ -106,7 +112,7 @@ export function initAutoAvatarService(client) {
 
   cron.schedule(
     "0 11 * * *",
-    () => { 
+    () => {
       updateDailyAvatar(client);
     },
     {

@@ -24,7 +24,7 @@ export default function DecryptedText({
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     if (containerRef.current) {
@@ -46,7 +46,7 @@ export default function DecryptedText({
           .split("")
           .map((char, index) => {
             if (char === " ") return " ";
-            
+
             if (sequential) {
               if (index < iteration / maxIterations) {
                 return char;
@@ -56,7 +56,7 @@ export default function DecryptedText({
                 return char;
               }
             }
-            
+
             if (Math.random() < 0.25) {
               return char;
             }

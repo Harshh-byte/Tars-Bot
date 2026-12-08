@@ -1,7 +1,7 @@
-import { EmbedBuilder, PermissionFlagsBits } from "discord.js";
+import { PermissionFlagsBits } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { EMBED_COLORS, errorEmbed } from "../../utils/embeds.js";
+import { EMBED_COLORS } from "../../utils/embeds.js";
 import { updateServerSettings } from "../../services/database.js";
 import { EMOJIS } from "../../utils/emojis.js";
 
@@ -57,12 +57,21 @@ export async function execute(interaction, client) {
 
     if (!newPrefix) {
       const currentPrefix = client.prefixCache?.get(serverId) || ".";
-      const embed = new EmbedBuilder()
-        .setDescription(
-          `${EMOJIS.Prefix} Server prefix is \`${currentPrefix}\``,
-        )
-        .setColor(EMBED_COLORS.WHITE);
-      return interaction.reply({ embeds: [embed] });
+      return interaction.reply({
+        flags: 32768,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.WHITE,
+            components: [
+              {
+                type: 10,
+                content: `${EMOJIS.Prefix} Server prefix is \`${currentPrefix}\``,
+              },
+            ],
+          },
+        ],
+      });
     }
 
     if (
@@ -71,21 +80,40 @@ export async function execute(interaction, client) {
       !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
       interaction.user.id !== process.env.OWNER_ID
     ) {
-      const errEmbed = errorEmbed({
-        title: "Permission Denied",
-        description:
-          "You need the `Manage Server` permission to change the bot prefix.",
+      return interaction.reply({
+        flags: 32832,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.ERROR,
+            components: [
+              {
+                type: 10,
+                content: `### ${EMOJIS.Failed} Permission Denied\nYou need the \`Manage Server\` permission to change the bot prefix.`,
+              },
+            ],
+          },
+        ],
       });
-      return interaction.reply({ embeds: [errEmbed], flags: 64 });
     }
 
     const cleanedPrefix = newPrefix.trim();
     if (cleanedPrefix.length > 5) {
-      const errEmbed = errorEmbed({
-        title: "Invalid Prefix",
-        description: "Prefix cannot be longer than 5 characters.",
+      return interaction.reply({
+        flags: 32832,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.ERROR,
+            components: [
+              {
+                type: 10,
+                content: `### ${EMOJIS.Failed} Invalid Prefix\nPrefix cannot be longer than 5 characters.`,
+              },
+            ],
+          },
+        ],
       });
-      return interaction.reply({ embeds: [errEmbed], flags: 64 });
     }
 
     if (!client.prefixCache) client.prefixCache = new Map();
@@ -99,13 +127,21 @@ export async function execute(interaction, client) {
       );
     }
 
-    const sEmbed = new EmbedBuilder()
-      .setDescription(
-        `${EMOJIS.Prefix} Server prefix changed to \`${cleanedPrefix}\``,
-      )
-      .setColor(EMBED_COLORS.WHITE);
-
-    await interaction.reply({ embeds: [sEmbed] });
+    await interaction.reply({
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: EMBED_COLORS.WHITE,
+          components: [
+            {
+              type: 10,
+              content: `${EMOJIS.Prefix} Server prefix changed to \`${cleanedPrefix}\``,
+            },
+          ],
+        },
+      ],
+    });
   } catch (err) {
     logger.error("Error in Prefix command handler:", err);
     Sentry.captureException(err);

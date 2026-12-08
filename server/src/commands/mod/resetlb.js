@@ -1,11 +1,4 @@
-import {
-  PermissionFlagsBits,
-  EmbedBuilder,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ComponentType,
-} from "discord.js";
+import { PermissionFlagsBits, ComponentType } from "discord.js";
 import { resetLeaderboards } from "../../services/database.js";
 import { EMBED_COLORS } from "../../utils/embeds.js";
 import { EMOJIS } from "../../utils/emojis.js";
@@ -31,6 +24,38 @@ export const data = {
   ],
 };
 
+function buildCard(content, accentColor, buttons = [], ephemeral = false) {
+  const containerComponents = [
+    {
+      type: 10,
+      content,
+    },
+  ];
+
+  if (buttons.length > 0) {
+    containerComponents.push({
+      type: 14,
+      divider: true,
+      spacing: 1,
+    });
+    containerComponents.push({
+      type: 1,
+      components: buttons,
+    });
+  }
+
+  return {
+    flags: ephemeral ? 32832 : 32768,
+    components: [
+      {
+        type: 17,
+        accent_color: accentColor,
+        components: containerComponents,
+      },
+    ],
+  };
+}
+
 export async function execute(interaction) {
   try {
     const member = interaction.member;
@@ -47,16 +72,22 @@ export async function execute(interaction) {
       member?.permissions?.has(PermissionFlagsBits.Administrator);
 
     if (!hasPermission) {
-      const denyEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.ERROR)
-        .setDescription(
-          `${EMOJIS.Failed} You need the \`Manage Server\` or \`Administrator\` permission to reset leaderboards.`,
-        );
+      const payload = buildCard(
+        `${EMOJIS.Failed} You need the \`Manage Server\` or \`Administrator\` permission to reset leaderboards.`,
+        EMBED_COLORS.ERROR,
+        [],
+        true,
+      );
 
       if (typeof interaction.reply === "function") {
-        return interaction.reply({ embeds: [denyEmbed], flags: 64 });
+        return interaction.reply(payload);
       }
-      return interaction.channel?.send({ embeds: [denyEmbed] });
+      return interaction.channel?.send(
+        buildCard(
+          `${EMOJIS.Failed} You need the \`Manage Server\` or \`Administrator\` permission to reset leaderboards.`,
+          EMBED_COLORS.ERROR,
+        ),
+      );
     }
 
     const rawInput = (interaction.options?.getString("category") || "")
@@ -64,15 +95,21 @@ export async function execute(interaction) {
       .toLowerCase();
 
     if (!rawInput) {
-      const warnEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.WARNING)
-        .setDescription(
-          `${EMOJIS.Warning} Please specify a category to reset.`,
-        );
+      const payload = buildCard(
+        `${EMOJIS.Warning} Please specify a category to reset.`,
+        EMBED_COLORS.WARNING,
+        [],
+        true,
+      );
       if (typeof interaction.reply === "function") {
-        return interaction.reply({ embeds: [warnEmbed], flags: 64 });
+        return interaction.reply(payload);
       }
-      return interaction.channel?.send({ embeds: [warnEmbed] });
+      return interaction.channel?.send(
+        buildCard(
+          `${EMOJIS.Warning} Please specify a category to reset.`,
+          EMBED_COLORS.WARNING,
+        ),
+      );
     }
 
     let category = null;
@@ -89,15 +126,21 @@ export async function execute(interaction) {
     } else if (rawInput.includes("all")) {
       category = "all";
     } else {
-      const warnEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.WARNING)
-        .setDescription(
-          `${EMOJIS.Warning} Invalid category specified.`,
-        );
+      const payload = buildCard(
+        `${EMOJIS.Warning} Invalid category specified.`,
+        EMBED_COLORS.WARNING,
+        [],
+        true,
+      );
       if (typeof interaction.reply === "function") {
-        return interaction.reply({ embeds: [warnEmbed], flags: 64 });
+        return interaction.reply(payload);
       }
-      return interaction.channel?.send({ embeds: [warnEmbed] });
+      return interaction.channel?.send(
+        buildCard(
+          `${EMOJIS.Warning} Invalid category specified.`,
+          EMBED_COLORS.WARNING,
+        ),
+      );
     }
 
     const serverId = interaction.guild?.id;
@@ -111,45 +154,47 @@ export async function execute(interaction) {
             ? "Word Scramble"
             : "All Games";
 
-    const warnEmbed = new EmbedBuilder()
-      .setColor(EMBED_COLORS.WARNING)
-      .setDescription(
-        `${EMOJIS.Warning} Are you sure you want to reset the **${catTitle}** leaderboard?\n\n` +
-          `This action will **permanently delete all scores** for this category. This cannot be undone!`,
-      );
+    const buttons = [
+      {
+        type: 2,
+        custom_id: "resetlb_confirm",
+        label: "Yes",
+        style: 4,
+      },
+      {
+        type: 2,
+        custom_id: "resetlb_cancel",
+        label: "Cancel",
+        style: 2,
+      },
+    ];
 
-    const confirmBtn = new ButtonBuilder()
-      .setCustomId("resetlb_confirm")
-      .setLabel("Yes")
-      .setStyle(ButtonStyle.Danger);
-
-    const cancelBtn = new ButtonBuilder()
-      .setCustomId("resetlb_cancel")
-      .setLabel("Cancel")
-      .setStyle(ButtonStyle.Secondary);
-
-    const row = new ActionRowBuilder().addComponents(confirmBtn, cancelBtn);
+    const warnPayload = buildCard(
+      `${EMOJIS.Warning} Are you sure you want to reset the **${catTitle}** leaderboard?\n\n` +
+        `This action will **permanently delete all scores** for this category. This cannot be undone!`,
+      EMBED_COLORS.WARNING,
+      buttons,
+    );
 
     let msg;
     if (interaction.deferred || interaction.replied) {
       const response = await interaction.followUp({
-        embeds: [warnEmbed],
-        components: [row],
+        ...warnPayload,
         withResponse: true,
       });
-      msg = response.resource?.message || (await interaction.fetchReply().catch(() => null));
+      msg =
+        response.resource?.message ||
+        (await interaction.fetchReply().catch(() => null));
     } else if (typeof interaction.reply === "function") {
       const response = await interaction.reply({
-        embeds: [warnEmbed],
-        components: [row],
+        ...warnPayload,
         withResponse: true,
       });
-      msg = response.resource?.message || (await interaction.fetchReply().catch(() => null));
+      msg =
+        response.resource?.message ||
+        (await interaction.fetchReply().catch(() => null));
     } else {
-      msg = await interaction.channel?.send({
-        embeds: [warnEmbed],
-        components: [row],
-      });
+      msg = await interaction.channel?.send(warnPayload);
     }
 
     if (!msg || typeof msg.createMessageComponentCollector !== "function")
@@ -166,8 +211,7 @@ export async function execute(interaction) {
         btnInteraction.user.id !== interaction.author?.id
       ) {
         return btnInteraction.reply({
-          content:
-            `${EMOJIS.Failed} You cannot control this confirmation menu.`,
+          content: `${EMOJIS.Failed} You cannot control this confirmation menu.`,
           flags: 64,
         });
       }
@@ -177,48 +221,45 @@ export async function execute(interaction) {
       if (btnInteraction.customId === "resetlb_confirm") {
         await resetLeaderboards(serverId, category);
 
-        const sEmbed = new EmbedBuilder()
-          .setColor(EMBED_COLORS.SUCCESS)
-          .setDescription(
+        await btnInteraction.update(
+          buildCard(
             `${EMOJIS.Success} Successfully reset the **${catTitle}** leaderboard!`,
-          );
-
-        await btnInteraction.update({
-          embeds: [sEmbed],
-          components: [],
-        });
+            EMBED_COLORS.SUCCESS,
+          ),
+        );
       } else {
-        const cancelEmbed = new EmbedBuilder()
-          .setColor(EMBED_COLORS.GREY)
-          .setDescription(
+        await btnInteraction.update(
+          buildCard(
             `${EMOJIS.Failed} Reset operation cancelled. No data was deleted.`,
-          );
-
-        await btnInteraction.update({
-          embeds: [cancelEmbed],
-          components: [],
-        });
+            EMBED_COLORS.GREY,
+          ),
+        );
       }
     });
 
     collector.on("end", async (_, reason) => {
       if (reason !== "handled") {
-        const timeoutEmbed = new EmbedBuilder()
-          .setColor(EMBED_COLORS.GREY)
-          .setDescription("⌛ Reset timed out. No data was modified.");
-
         await msg
-          .edit({ embeds: [timeoutEmbed], components: [] })
+          .edit(
+            buildCard(
+              "⌛ Reset timed out. No data was modified.",
+              EMBED_COLORS.GREY,
+            ),
+          )
           .catch(() => null);
       }
     });
   } catch (err) {
     logger.error("Error executing resetlb command:", err);
     if (typeof interaction.reply === "function") {
-      return interaction.reply({
-        content: "An error occurred while resetting the leaderboard.",
-        flags: 64,
-      });
+      return interaction.reply(
+        buildCard(
+          "An error occurred while resetting the leaderboard.",
+          EMBED_COLORS.ERROR,
+          [],
+          true,
+        ),
+      );
     }
   }
 }

@@ -1,10 +1,6 @@
-import {
-  EmbedBuilder,
-  ActionRowBuilder,
-  StringSelectMenuBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from "discord.js";
+import fs from "node:fs";
+import path from "node:path";
+import { AttachmentBuilder } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../utils/embeds.js";
@@ -232,13 +228,21 @@ export async function execute(interaction, client) {
       const targetCmd = client.commands?.get(queryCmd);
 
       if (!targetCmd) {
-        const notFoundEmbed = new EmbedBuilder()
-          .setTitle(`${EMOJIS.Failed} Command Not Found`)
-          .setDescription(
-            `No command or alias found for \`${queryCmd}\`.\nType \`${prefix}help\` to view all commands.`,
-          )
-          .setColor(EMBED_COLORS.ERROR);
-        return interaction.reply({ embeds: [notFoundEmbed] });
+        return interaction.reply({
+          flags: 32768,
+          components: [
+            {
+              type: 17,
+              accent_color: EMBED_COLORS.ERROR,
+              components: [
+                {
+                  type: 10,
+                  content: `### ${EMOJIS.Failed} Command Not Found\nNo command or alias found for \`${queryCmd}\`.\nType \`${prefix}help\` to view all commands.`,
+                },
+              ],
+            },
+          ],
+        });
       }
 
       const cmdName = targetCmd.data.name;
@@ -266,121 +270,33 @@ export async function execute(interaction, client) {
         }
       }
 
-      const detailEmbed = new EmbedBuilder()
-        .setTitle(
-          `${EMOJIS.Book} **Command: ${prefix}${cmdName}**`,
-        )
-        .setDescription(cmdDesc)
-        .addFields(
-          { name: "Usage", value: usageText, inline: false },
-          { name: "Aliases", value: cmdAliases, inline: false },
-        )
-        .setColor(EMBED_COLORS.WHITE);
-
-      return interaction.reply({ embeds: [detailEmbed] });
+      return interaction.reply({
+        flags: 32768,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.WHITE,
+            components: [
+              {
+                type: 10,
+                content:
+                  `### ${EMOJIS.Book} Command: ${prefix}${cmdName}\n${cmdDesc}\n\n` +
+                  `**Usage**\n${usageText}\n\n` +
+                  `**Aliases**\n${cmdAliases}`,
+              },
+            ],
+          },
+        ],
+      });
     }
 
     const totalCommands = new Set(client.commands?.values()).size;
     const totalModules = 4;
-    const botAvatar = client.user.displayAvatarURL({
-      extension: "png",
-      size: 512,
-    });
 
     const bookNotice = `${EMOJIS.Book} Use \`${prefix}help (command)\` for details on a specific command`;
 
-    const mainEmbed = new EmbedBuilder()
-      .setTitle(`${client.user.displayName} Help`)
-      .setDescription(
-        "-# Experience the ultimate Discord bot designed for seamless management and community engagement.",
-      )
-      .setThumbnail(botAvatar)
-      .addFields(
-        {
-          name: "\u200b",
-          value: `${EMOJIS.Prefix} **Prefix** \`${prefix}\`\n${EMOJIS.Commands} **Commands** \`${totalCommands}\`\n${EMOJIS.Modules} **Modules** \`${totalModules}\``,
-        },
-        {
-          name: "\u200b",
-          value: bookNotice,
-        },
-      )
-      .setColor(EMBED_COLORS.WHITE);
-
     let currentSelectedModule = "module_home";
     let currentPage = 0;
-
-    const buildMenu = (defaultValue = "module_home") => {
-      const menu = new StringSelectMenuBuilder()
-        .setCustomId("help_category_select")
-        .setPlaceholder("Select a module...")
-        .addOptions([
-          {
-            label: "Home",
-            description: "Overview & bot stats.",
-            value: "module_home",
-            emoji: EMOJIS.Home,
-            default: defaultValue === "module_home",
-          },
-          {
-            label: "Games",
-            description: "Interactive games & scoreboards.",
-            value: "module_games",
-            emoji: EMOJIS.Games,
-            default: defaultValue === "module_games",
-          },
-          {
-            label: "Fun",
-            description: "Entertainment & social commands.",
-            value: "module_fun",
-            emoji: EMOJIS.Fun,
-            default: defaultValue === "module_fun",
-          },
-          {
-            label: "Actions",
-            description: "Interactive commands & animations.",
-            value: "module_actions",
-            emoji: EMOJIS.Actions,
-            default: defaultValue === "module_actions",
-          },
-          {
-            label: "Utility",
-            description: "Server tools & utilities.",
-            value: "module_utility",
-            emoji: EMOJIS.Utility,
-            default: defaultValue === "module_utility",
-          },
-        ]);
-      return new ActionRowBuilder().addComponents(menu);
-    };
-
-    const buildPaginationButtons = (page, totalPages) => {
-      if (totalPages <= 1) return null;
-
-      const prevBtn = new ButtonBuilder()
-        .setCustomId("help_prev_page")
-        .setEmoji(EMOJIS.Left)
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(page === 0);
-
-      const pageIndicator = new ButtonBuilder()
-        .setCustomId("help_page_indicator")
-        .setLabel(`Page ${page + 1} of ${totalPages}`)
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(true);
-
-      const nextBtn = new ButtonBuilder()
-        .setCustomId("help_next_page")
-        .setEmoji(EMOJIS.Right)
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(page === totalPages - 1);
-
-      return new ActionRowBuilder().addComponents(
-        prevBtn,
-        pageIndicator,
-        nextBtn,
-      );
-    };
 
     const buildPayload = (selectedModule, page = 0) => {
       const menuOptions = [
@@ -499,10 +415,18 @@ export async function execute(interaction, client) {
         }
       }
 
-      const avatarUrl = client.user.displayAvatarURL({
-        extension: "png",
-        size: 512,
-      });
+      const iconPath = [path.resolve(process.cwd(), "../assets/Icon.png")].find(
+        (p) => fs.existsSync(p),
+      );
+      const files = iconPath
+        ? [new AttachmentBuilder(iconPath, { name: "Icon.png" })]
+        : [];
+      const iconUrl = iconPath
+        ? "attachment://Icon.png"
+        : client.user.displayAvatarURL({
+            extension: "png",
+            size: 512,
+          });
 
       const headerSection = {
         type: 9,
@@ -515,7 +439,7 @@ export async function execute(interaction, client) {
         accessory: {
           type: 11,
           media: {
-            url: avatarUrl,
+            url: iconUrl,
           },
         },
       };
@@ -556,6 +480,7 @@ export async function execute(interaction, client) {
 
       return {
         flags: 32768,
+        files,
         components: [container],
       };
     };

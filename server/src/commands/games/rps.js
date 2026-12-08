@@ -159,8 +159,7 @@ async function startGame(interaction, client, opponent) {
               components: [
                 {
                   type: 10,
-                  content:
-                    "### 🎯 ROCK, PAPER, SCISSORS",
+                  content: "### 🎯 ROCK, PAPER, SCISSORS",
                 },
                 {
                   type: 14,

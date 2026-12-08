@@ -1,4 +1,9 @@
-import { Events, ChannelType, PermissionFlagsBits, EmbedBuilder } from "discord.js";
+import {
+  Events,
+  ChannelType,
+  PermissionFlagsBits,
+  EmbedBuilder,
+} from "discord.js";
 import { createWelcomePayload } from "../utils/welcomeMessage.js";
 import logger from "../utils/logger.js";
 import * as Sentry from "@sentry/node";
@@ -43,27 +48,27 @@ export async function execute(guild, client) {
       });
     }
 
-    const botName =
-      client.user?.displayName || client.user?.username;
+    const botName = client.user?.displayName || client.user?.username;
 
     if (process.env.OWNER_ID) {
       try {
         const owner = await client.users.fetch(process.env.OWNER_ID);
         const memberCount = guild.memberCount || 0;
-        const guildIcon = guild.iconURL({ dynamic: true, size: 256 });
+        const guildIcon = guild.iconURL({ dynamic: true, size: 512 });
         const guildOwner = await guild.fetchOwner().catch(() => null);
         const totalGuilds = client.guilds.cache.size;
 
-        const ownerName = guildOwner?.user?.tag || guildOwner?.user?.username || "Unknown";
+        const ownerName =
+          guildOwner?.user?.tag || guildOwner?.user?.username || "Unknown";
 
         const ownerEmbed = new EmbedBuilder()
           .setColor("#2ecc71")
           .setTitle(`${EMOJIS.Enter} Joined a Server!`)
           .setDescription(
             `### ${guild.name}\n\n` +
-            `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
-            `> • **Owner:** \`${ownerName}\`\n` +
-            `> • **Servers:** \`${totalGuilds}\``,
+              `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
+              `> • **Owner:** \`${ownerName}\`\n` +
+              `> • **Servers:** \`${totalGuilds}\``,
           )
           .setFooter({ text: `Server #${totalGuilds} • ID: ${guild.id}` });
 

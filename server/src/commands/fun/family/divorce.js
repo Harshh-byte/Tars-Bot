@@ -47,14 +47,20 @@ export async function execute(interaction, client) {
     const serverId = interaction.guild?.id;
 
     if (!serverId) {
-      const payload = buildCard("This command can only be used inside a server!");
-      return interaction.reply ? interaction.reply(payload) : interaction.message?.reply(payload);
+      const payload = buildCard(
+        "This command can only be used inside a server!",
+      );
+      return interaction.reply
+        ? interaction.reply(payload)
+        : interaction.message?.reply(payload);
     }
 
     const authorFam = await getUserFamily(serverId, author.id);
     if (!authorFam.partnerId) {
       const payload = buildCard("You aren't even married to anyone!", 0xffa502);
-      return interaction.reply ? interaction.reply(payload) : interaction.message?.reply(payload);
+      return interaction.reply
+        ? interaction.reply(payload)
+        : interaction.message?.reply(payload);
     }
 
     const partnerId = authorFam.partnerId;
@@ -104,7 +110,9 @@ export async function execute(interaction, client) {
     collector.on("collect", async (btnInt) => {
       if (btnInt.user.id !== author.id) {
         const roast =
-          unauthorizedRoasts[Math.floor(Math.random() * unauthorizedRoasts.length)];
+          unauthorizedRoasts[
+            Math.floor(Math.random() * unauthorizedRoasts.length)
+          ];
         return btnInt.reply({
           content: roast,
           flags: 64,

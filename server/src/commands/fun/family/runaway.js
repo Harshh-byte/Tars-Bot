@@ -9,7 +9,8 @@ export const data = {
   options: [
     {
       name: "parent",
-      description: "Specific parent to run away from (leave empty to leave both).",
+      description:
+        "Specific parent to run away from (leave empty to leave both).",
       type: 6,
       required: false,
     },
@@ -40,16 +41,30 @@ export async function execute(interaction, client) {
     const serverId = interaction.guild?.id;
 
     if (!serverId) {
-      const payload = buildCard("This command can only be used inside a server!");
-      return interaction.reply ? interaction.reply(payload) : interaction.message?.reply(payload);
+      const payload = buildCard(
+        "This command can only be used inside a server!",
+      );
+      return interaction.reply
+        ? interaction.reply(payload)
+        : interaction.message?.reply(payload);
     }
 
     const authorFam = await getUserFamily(serverId, author.id);
-    const allParentIds = Array.from(new Set([...(authorFam.parentIds || []), ...(authorFam.stepParentIds || [])]));
+    const allParentIds = Array.from(
+      new Set([
+        ...(authorFam.parentIds || []),
+        ...(authorFam.stepParentIds || []),
+      ]),
+    );
 
     if (allParentIds.length === 0) {
-      const payload = buildCard("You don't have any parents to leave! You are already independent.", 0xffa502);
-      return interaction.reply ? interaction.reply(payload) : interaction.message?.reply(payload);
+      const payload = buildCard(
+        "You don't have any parents to leave! You are already independent.",
+        0xffa502,
+      );
+      return interaction.reply
+        ? interaction.reply(payload)
+        : interaction.message?.reply(payload);
     }
 
     const specificParent =
@@ -60,8 +75,13 @@ export async function execute(interaction, client) {
 
     if (specificParent) {
       if (!allParentIds.includes(specificParent.id)) {
-        const payload = buildCard(`<@${specificParent.id}> is not your parent or step-parent!`, 0xffa502);
-        return interaction.reply ? interaction.reply(payload) : interaction.message?.reply(payload);
+        const payload = buildCard(
+          `<@${specificParent.id}> is not your parent or step-parent!`,
+          0xffa502,
+        );
+        return interaction.reply
+          ? interaction.reply(payload)
+          : interaction.message?.reply(payload);
       }
       formerParents = [specificParent.id];
       await disownChild(serverId, specificParent.id, author.id);

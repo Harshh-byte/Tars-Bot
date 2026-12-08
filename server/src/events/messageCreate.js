@@ -61,7 +61,7 @@ export async function execute(message, client, { buildAiReply }) {
             original.components && original.components.length > 0;
           const hasAttachments =
             original.attachments && original.attachments.size > 0;
-          const isComponentsV2 =
+          const isComponentCard =
             (original.flags?.bitfield ?? original.flags ?? 0) & 32768;
 
           if (
@@ -69,7 +69,7 @@ export async function execute(message, client, { buildAiReply }) {
             hasEmbeds ||
             hasComponents ||
             hasAttachments ||
-            Boolean(isComponentsV2)
+            Boolean(isComponentCard)
           ) {
             isReplyToNonChatBotMessage = true;
           }
@@ -86,7 +86,11 @@ export async function execute(message, client, { buildAiReply }) {
     message.guild?.id !== EXEMPT_GUILD_ID &&
     message.author.id !== process.env.OWNER_ID
   ) {
-    if (message.content.startsWith(PREFIX) || isMentioned || (isReplyToBot && !isReplyToNonChatBotMessage)) {
+    if (
+      message.content.startsWith(PREFIX) ||
+      isMentioned ||
+      (isReplyToBot && !isReplyToNonChatBotMessage)
+    ) {
       const timeText = getFormattedMaintenanceTime(client.maintenanceStartTime);
       const maintenancePayload = {
         flags: 32768,
@@ -302,7 +306,9 @@ export async function execute(message, client, { buildAiReply }) {
         const customEmoji =
           EMOJI_IDS[cleanName] ||
           client.emojis?.cache?.get(cleanName) ||
-          client.emojis?.cache?.find((e) => e.name.toLowerCase() === cleanName.toLowerCase());
+          client.emojis?.cache?.find(
+            (e) => e.name.toLowerCase() === cleanName.toLowerCase(),
+          );
 
         const toReact = customEmoji || emoji;
         if (toReact) {
@@ -330,7 +336,11 @@ export async function execute(message, client, { buildAiReply }) {
       messagePayload.stickers = [replyData.stickerId];
     }
 
-    if (messagePayload.content || messagePayload.files || messagePayload.stickers) {
+    if (
+      messagePayload.content ||
+      messagePayload.files ||
+      messagePayload.stickers
+    ) {
       messagePayload.allowedMentions = { parse: [], repliedUser: false };
       const sentChatMsg = await message.reply(messagePayload);
       if (sentChatMsg?.id) {

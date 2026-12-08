@@ -11,7 +11,9 @@ export async function execute(member, client) {
     if (member.user?.bot) return;
 
     await removeUserFromFamily(member.guild.id, member.id);
-    logger.info(`Cleaned up family relationships for member ${member.user?.tag || member.id} who left guild ${member.guild.id}.`);
+    logger.info(
+      `Cleaned up family relationships for member ${member.user?.tag || member.id} who left guild ${member.guild.id}.`,
+    );
   } catch (error) {
     logger.error(`Error handling guildMemberRemove for ${member?.id}:`, error);
     Sentry.captureException(error);

@@ -18,39 +18,6 @@ export const EMBED_COLORS = {
   DARK_RED: 0x990000,
 };
 
-export function infoEmbed({
-  title,
-  description,
-  fields = [],
-  thumbnail,
-  footer,
-  author,
-}) {
-  const embed = new EmbedBuilder().setColor(EMBED_COLORS.INFO);
-  if (title) embed.setTitle(title);
-  if (description) embed.setDescription(description);
-  if (fields.length) embed.addFields(fields);
-  if (thumbnail) embed.setThumbnail(thumbnail);
-  if (footer) embed.setFooter({ text: footer });
-  if (author) embed.setAuthor(author);
-  return embed;
-}
-
-export function successEmbed({
-  title = "Success",
-  description,
-  fields = [],
-  author,
-}) {
-  const embed = new EmbedBuilder()
-    .setColor(EMBED_COLORS.SUCCESS)
-    .setTitle(`${EMOJIS.Success} **${title}**`);
-  if (author) embed.setAuthor(author);
-  if (description) embed.setDescription(description);
-  if (fields.length) embed.addFields(fields);
-  return embed;
-}
-
 export function errorEmbed({ title = "Error", description, author }) {
   const embed = new EmbedBuilder()
     .setColor(EMBED_COLORS.ERROR)
@@ -58,21 +25,4 @@ export function errorEmbed({ title = "Error", description, author }) {
   if (author) embed.setAuthor(author);
   if (description) embed.setDescription(description);
   return embed;
-}
-
-export function warningEmbed({ title = "Warning", description, author }) {
-  const embed = new EmbedBuilder().setColor(EMBED_COLORS.WARNING);
-  if (author) embed.setAuthor(author);
-  if (title) embed.setTitle(`${EMOJIS.Warning} **${title}**`);
-  if (description) embed.setDescription(description);
-  return embed;
-}
-
-export function accessDeniedEmbed(
-  description = "Only the bot owner can execute this command.",
-) {
-  return errorEmbed({
-    title: "Access Denied",
-    description,
-  });
 }

@@ -14,10 +14,10 @@ export async function execute(member, client) {
 
     const messageContent = `Look who decided to show up <@${member.id}>.`;
 
-    const guildIcon = member.guild.iconURL({ dynamic: true, size: 256 });
+    const guildIcon = member.guild.iconURL({ dynamic: true, size: 512 });
     const userAvatar = member.user.displayAvatarURL({
       dynamic: true,
-      size: 256,
+      size: 512,
     });
     const memberCount = member.guild.memberCount;
 
@@ -30,7 +30,7 @@ export async function execute(member, client) {
       .setThumbnail(userAvatar)
       .setDescription(
         `Thanks for joining **${member.guild.name}**!\n\n` +
-          `*Don't be a stranger, hop into chat before we assume you're an NPC!* <a:paimon_cookie:1167491163142500472>\n`
+          `*Don't be a stranger, hop into chat before we assume you're an NPC!* <a:paimon_cookie:1167491163142500472>\n`,
       )
       .setFooter({ text: `Member #${memberCount} • Welcome!` });
 

@@ -1,7 +1,6 @@
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { EmbedBuilder } from "discord.js";
-import { EMOJI_IDS } from "../../utils/emojis.js";
+import { EMOJIS } from "../../utils/emojis.js";
 
 export const data = {
   name: "meme",
@@ -23,16 +22,12 @@ export const data = {
   ],
 };
 
-const SUBREDDITS = [
-  "dankmemes",
-  "BikiniBottomTwitter",
-  "shitposting",
-  "memes",
-];
+const SUBREDDITS = ["dankmemes", "BikiniBottomTwitter", "shitposting", "memes"];
 
 function formatUpvotes(num) {
   if (!num) return "0";
-  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
+  if (num >= 1_000_000)
+    return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
   if (num >= 1_000) return (num / 1_000).toFixed(1).replace(/\.0$/, "") + "k";
   return num.toString();
 }
@@ -42,8 +37,11 @@ export async function execute(interaction, client) {
     await interaction.deferReply();
 
     // Only honor category choices from slash commands; prefix (.meme) always picks randomly
-    const isSlashCommand = typeof interaction.isCommand === "function" && interaction.isCommand();
-    const selectedType = isSlashCommand ? interaction.options.getString("type") : null;
+    const isSlashCommand =
+      typeof interaction.isCommand === "function" && interaction.isCommand();
+    const selectedType = isSlashCommand
+      ? interaction.options.getString("type")
+      : null;
     const subreddit =
       selectedType || SUBREDDITS[Math.floor(Math.random() * SUBREDDITS.length)];
 
@@ -85,27 +83,47 @@ export async function execute(interaction, client) {
     const candidatePool = qualityMemes.length >= 3 ? qualityMemes : validMemes;
 
     // Pick randomly from the top upvoted memes to ensure quality and humor
-    const topTierPool = candidatePool.slice(0, Math.min(5, candidatePool.length));
+    const topTierPool = candidatePool.slice(
+      0,
+      Math.min(5, candidatePool.length),
+    );
     const data = topTierPool[Math.floor(Math.random() * topTierPool.length)];
 
     const randomColor = Math.floor(Math.random() * 16777215);
-
-    const embed = new EmbedBuilder()
-      .setTitle(
-        data.title.length > 256
-          ? data.title.substring(0, 253) + "..."
-          : data.title,
-      )
-      .setURL(data.postLink)
-      .setImage(data.url)
-      .setColor(randomColor)
-      .setFooter({
-        text: `${formatUpvotes(data.ups)} ${data.ups === 1 ? "upvote" : "upvotes"} • r/${data.subreddit}`,
-        iconURL: `https://cdn.discordapp.com/emojis/${EMOJI_IDS.Like}.png`,
-      });
+    const title =
+      data.title.length > 256
+        ? data.title.substring(0, 253) + "..."
+        : data.title;
+    const footerText = `-# ${EMOJIS.Like} ${formatUpvotes(data.ups)} ${data.ups === 1 ? "upvote" : "upvotes"} • r/${data.subreddit}`;
 
     await interaction.editReply({
-      embeds: [embed],
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: randomColor,
+          components: [
+            {
+              type: 10,
+              content: `### [${title}](${data.postLink})`,
+            },
+            {
+              type: 12,
+              items: [
+                {
+                  media: {
+                    url: data.url,
+                  },
+                },
+              ],
+            },
+            {
+              type: 10,
+              content: footerText,
+            },
+          ],
+        },
+      ],
     });
   } catch (err) {
     logger.error("Error in Meme command execution handler:", err);

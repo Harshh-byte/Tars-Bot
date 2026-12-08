@@ -1,15 +1,8 @@
-import {
-  EmbedBuilder,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ComponentType,
-  PermissionFlagsBits,
-} from "discord.js";
+import { ComponentType, PermissionFlagsBits } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { EMBED_COLORS, errorEmbed } from "../../utils/embeds.js";
-import { EMOJIS } from "../../utils/emojis.js";
+import { EMBED_COLORS } from "../../utils/embeds.js";
+import { EMOJIS, EMOJI_IDS } from "../../utils/emojis.js";
 
 export const aliases = ["ui", "whois", "user"];
 
@@ -49,11 +42,21 @@ export async function execute(interaction, client) {
         targetUser = await client.users.fetch(idMatch).catch(() => null);
       }
       if (!targetUser) {
-        const errEmbed = errorEmbed({
-          title: "User Not Found",
-          description: `>>> There's no user called \`${rawInput.trim()}\``,
+        return interaction.reply({
+          flags: 32768,
+          components: [
+            {
+              type: 17,
+              accent_color: EMBED_COLORS.ERROR,
+              components: [
+                {
+                  type: 10,
+                  content: `### ${EMOJIS.Failed} User Not Found\n>>> There's no user called \`${rawInput.trim()}\``,
+                },
+              ],
+            },
+          ],
         });
-        return interaction.reply({ embeds: [errEmbed] });
       }
     }
 
@@ -160,60 +163,77 @@ export async function execute(interaction, client) {
     const totalPages = Math.ceil(allRoles.length / ROLES_PER_PAGE);
     let currentPage = 0;
 
-    const buildEmbed = (page) => {
-      const embed = new EmbedBuilder()
-        .setTitle("User Information")
-        .setThumbnail(avatarUrl)
-        .setColor(
-          member?.displayColor || fetchedUser.accentColor || EMBED_COLORS.WHITE,
-        );
+    const buildPayload = (page) => {
+      const accentColor =
+        member?.displayColor || fetchedUser.accentColor || EMBED_COLORS.WHITE;
 
-      embed.addFields({ name: "General", value: generalText });
+      let contentText = `### User Information\n\n**General**\n${generalText}`;
 
       if (serverText) {
-        embed.addFields({ name: "Server", value: serverText });
+        contentText += `\n**Server**\n${serverText}`;
       }
 
       const startIndex = page * ROLES_PER_PAGE;
       const pageRoles = allRoles.slice(startIndex, startIndex + ROLES_PER_PAGE);
 
       if (pageRoles.length > 0) {
-        embed.addFields({ name: "Roles", value: pageRoles.join("\n") });
+        contentText += `\n**Roles**\n${pageRoles.join("\n")}`;
       } else if (member) {
-        embed.addFields({ name: "Roles", value: "> - None" });
+        contentText += `\n**Roles**\n> - None`;
       }
 
       if (totalPages > 1) {
-        embed.setFooter({ text: `Page ${page + 1}/${totalPages}` });
+        contentText += `\n\n-# Page ${page + 1}/${totalPages}`;
       }
 
-      return embed;
+      const containerComponents = [
+        {
+          type: 9,
+          components: [{ type: 10, content: contentText }],
+          accessory: { type: 11, media: { url: avatarUrl } },
+        },
+      ];
+
+      if (totalPages > 1) {
+        containerComponents.push({
+          type: 14,
+          divider: true,
+          spacing: 1,
+        });
+        containerComponents.push({
+          type: 1,
+          components: [
+            {
+              type: 2,
+              custom_id: "userinfo_prev",
+              emoji: { id: EMOJI_IDS.Left, name: "Left" },
+              style: 2,
+              disabled: page === 0,
+            },
+            {
+              type: 2,
+              custom_id: "userinfo_next",
+              emoji: { id: EMOJI_IDS.Right, name: "Right" },
+              style: 2,
+              disabled: page === totalPages - 1,
+            },
+          ],
+        });
+      }
+
+      return {
+        flags: 32768,
+        components: [
+          {
+            type: 17,
+            accent_color: accentColor,
+            components: containerComponents,
+          },
+        ],
+      };
     };
 
-    const buildButtons = (page) => {
-      if (totalPages <= 1) return [];
-
-      const prevBtn = new ButtonBuilder()
-        .setCustomId("userinfo_prev")
-        .setEmoji(EMOJIS.Left)
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(page === 0);
-
-      const nextBtn = new ButtonBuilder()
-        .setCustomId("userinfo_next")
-        .setEmoji(EMOJIS.Right)
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(page === totalPages - 1);
-
-      return [new ActionRowBuilder().addComponents(prevBtn, nextBtn)];
-    };
-
-    const initialPayload = {
-      embeds: [buildEmbed(currentPage)],
-      components: buildButtons(currentPage),
-    };
-
-    await interaction.reply(initialPayload);
+    await interaction.reply(buildPayload(currentPage));
     const response = await interaction.fetchReply();
 
     if (totalPages > 1 && response) {
@@ -235,10 +255,7 @@ export async function execute(interaction, client) {
           currentPage = Math.min(totalPages - 1, currentPage + 1);
         }
 
-        await btnInteraction.update({
-          embeds: [buildEmbed(currentPage)],
-          components: buildButtons(currentPage),
-        });
+        await btnInteraction.update(buildPayload(currentPage));
       });
     }
   } catch (err) {

@@ -1,9 +1,4 @@
-import {
-  EmbedBuilder,
-  PermissionFlagsBits,
-  ChannelType,
-  MessageFlags,
-} from "discord.js";
+import { PermissionFlagsBits, ChannelType, MessageFlags } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import {
@@ -46,6 +41,24 @@ const INTERVAL_LABELS = {
   daily: "24 hours",
 };
 
+function buildCard(content, accentColor, ephemeral = false) {
+  return {
+    flags: ephemeral ? 32832 : 32768,
+    components: [
+      {
+        type: 17,
+        accent_color: accentColor,
+        components: [
+          {
+            type: 10,
+            content,
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export async function execute(interaction, client) {
   try {
     const guild = interaction.guild;
@@ -55,17 +68,14 @@ export async function execute(interaction, client) {
       isOwner || member?.permissions?.has(PermissionFlagsBits.Administrator);
 
     if (!hasPerms) {
-      const deniedEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.ERROR)
-        .setDescription(
-          "You need the `Manage Channels` or `Administrator` permission to configure AutoMeme.",
-        );
-
       return interaction.reply
-        ? interaction.reply({
-            embeds: [deniedEmbed],
-            flags: MessageFlags.Ephemeral,
-          })
+        ? interaction.reply(
+            buildCard(
+              "You need the `Manage Channels` or `Administrator` permission to configure AutoMeme.",
+              EMBED_COLORS.ERROR,
+              true,
+            ),
+          )
         : null;
     }
 
@@ -118,26 +128,25 @@ export async function execute(interaction, client) {
     if (intervalInput === "off") {
       const existingConfig = await getAutoMemeConfig(guild.id);
       if (!existingConfig || !existingConfig.enabled) {
-        const notEnabledEmbed = new EmbedBuilder()
-          .setTitle(`${EMOJIS.Warning} **AutoMeme Not Active**`)
-          .setDescription(
-            "-# Automated memes are not enabled for the server.",
-          )
-          .setColor(EMBED_COLORS.WARNING);
         return interaction.reply
-          ? interaction.reply({ embeds: [notEnabledEmbed], flags: MessageFlags.Ephemeral })
+          ? interaction.reply(
+              buildCard(
+                `### ${EMOJIS.Warning} AutoMeme Not Active\n-# Automated memes are not enabled for the server.`,
+                EMBED_COLORS.WARNING,
+                true,
+              ),
+            )
           : null;
       }
 
       await deleteAutoMemeConfig(guild.id);
-      const disableEmbed = new EmbedBuilder()
-        .setTitle(`${EMOJIS.Failed} **AutoMeme Disabled**`)
-        .setDescription(
-          "-# Automated memes has been turned off for the server.",
-        )
-        .setColor(EMBED_COLORS.ERROR);
       return interaction.reply
-        ? interaction.reply({ embeds: [disableEmbed] })
+        ? interaction.reply(
+            buildCard(
+              `### ${EMOJIS.Failed} AutoMeme Disabled\n-# Automated memes has been turned off for the server.`,
+              EMBED_COLORS.ERROR,
+            ),
+          )
         : null;
     }
 
@@ -165,17 +174,14 @@ export async function execute(interaction, client) {
         missing.push("`Embed Links`");
 
       if (missing.length > 0) {
-        const botDeniedEmbed = new EmbedBuilder()
-          .setColor(EMBED_COLORS.ERROR)
-          .setDescription(
-            `${EMOJIS.Failed} I don't have permission to post in ${targetChannel}! Missing permissions: ${missing.join(", ")}.`,
-          );
-
         return interaction.reply
-          ? interaction.reply({
-              embeds: [botDeniedEmbed],
-              flags: MessageFlags.Ephemeral,
-            })
+          ? interaction.reply(
+              buildCard(
+                `${EMOJIS.Failed} I don't have permission to post in ${targetChannel}! Missing permissions: ${missing.join(", ")}.`,
+                EMBED_COLORS.ERROR,
+                true,
+              ),
+            )
           : null;
       }
     }
@@ -192,19 +198,13 @@ export async function execute(interaction, client) {
       configuredBy: interaction.user.id,
     });
 
-    const confirmEmbed = new EmbedBuilder()
-      .setTitle("**AutoMeme Enabled!**")
-      .setDescription(
-        `${client.user.displayName} will now post memes every *${INTERVAL_LABELS[intervalInput]}*.`,
-      )
-      .addFields({
-        name: `${EMOJIS.Timer} Next Meme Scheduled`,
-        value: `<t:${Math.floor(nextPostAt / 1000)}:R>`,
-      })
-      .setColor(EMBED_COLORS.SUCCESS);
-
     return interaction.reply
-      ? interaction.reply({ embeds: [confirmEmbed] })
+      ? interaction.reply(
+          buildCard(
+            `### AutoMeme Enabled!\n${client.user.displayName} will now post memes every *${INTERVAL_LABELS[intervalInput]}*.\n\n**${EMOJIS.Timer} Next Meme Scheduled**\n<t:${Math.floor(nextPostAt / 1000)}:R>`,
+            EMBED_COLORS.SUCCESS,
+          ),
+        )
       : null;
   } catch (err) {
     logger.error("Error in AutoMeme command execution:", err);

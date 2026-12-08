@@ -48,7 +48,12 @@ function getShortDisplayName(user, member) {
   return name.trim().split(/\s+/)[0];
 }
 
-function buildCard(content, gifUrl, buttons = [], accentColor = EMBED_COLORS.DARK_RED) {
+function buildCard(
+  content,
+  gifUrl,
+  buttons = [],
+  accentColor = EMBED_COLORS.DARK_RED,
+) {
   const containerComponents = [
     {
       type: 10,
@@ -120,7 +125,12 @@ export async function execute(interaction, client) {
     }
 
     if (!target) {
-      const payload = buildCard("Bonking the air? Mention someone to bonk.", null, [], EMBED_COLORS.WARNING);
+      const payload = buildCard(
+        "Bonking the air? Mention someone to bonk.",
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply({ ...payload, flags: 32832 });
     }
 
@@ -132,7 +142,12 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(randomRoast, null, [], EMBED_COLORS.WARNING);
+      const selfPayload = buildCard(
+        randomRoast,
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply(selfPayload);
     }
 
@@ -174,7 +189,12 @@ export async function execute(interaction, client) {
     ];
 
     const content = `**${senderShortName}** bonked **${targetShortName}**!! ${phrase}`;
-    const initialPayload = buildCard(content, gifUrl, buttons, EMBED_COLORS.DARK_RED);
+    const initialPayload = buildCard(
+      content,
+      gifUrl,
+      buttons,
+      EMBED_COLORS.DARK_RED,
+    );
 
     const response = await sendAndFetchReply(interaction, initialPayload);
 
@@ -210,7 +230,12 @@ export async function execute(interaction, client) {
       }
 
       const replyContent = `**${bonkerShortName}** bonked **${senderShortName}** back!! ${backPhrase}`;
-      const replyPayload = buildCard(replyContent, newGif, [], EMBED_COLORS.DARK_RED);
+      const replyPayload = buildCard(
+        replyContent,
+        newGif,
+        [],
+        EMBED_COLORS.DARK_RED,
+      );
 
       await i.followUp(replyPayload);
     });

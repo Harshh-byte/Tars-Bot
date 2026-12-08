@@ -33,7 +33,11 @@ const SUGGESTIONS = [
 ];
 
 const formatTime = (date = new Date()) =>
-  date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true });
+  date.toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
 
 const STARTER_PRESETS = [
   {
@@ -149,7 +153,9 @@ export default function Sandbox() {
     setInputValue("");
     setIsTyping(true);
 
-    const matched = SUGGESTIONS.find((s) => s.userText.toLowerCase() === text.toLowerCase());
+    const matched = SUGGESTIONS.find(
+      (s) => s.userText.toLowerCase() === text.toLowerCase(),
+    );
     const replyText = matched
       ? matched.tarsReply
       : DYNAMIC_REPLIES[Math.floor(Math.random() * DYNAMIC_REPLIES.length)];
@@ -187,15 +193,20 @@ export default function Sandbox() {
           <div className="px-3.5 py-2.5 sm:px-4 sm:py-3.5 bg-[#0d1017] border-b border-ds-border">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-sm sm:text-base font-bold text-ds-text leading-none">⌚︲</span>
+                <span className="text-sm sm:text-base font-bold text-ds-text leading-none">
+                  ⌚︲
+                </span>
                 <Hash className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ds-muted" />
                 <span className="font-bold text-ds-text text-xs sm:text-base font-mono tracking-tight truncate">
                   tars-hub
                 </span>
-                <span className="hidden sm:inline-block text-ds-border font-light">|</span>
+                <span className="hidden sm:inline-block text-ds-border font-light">
+                  |
+                </span>
               </div>
               <p className="text-[11px] sm:text-xs text-ds-muted/75 leading-normal font-sans pl-5 sm:pl-0 sm:truncate">
-                Drop your trash inputs and watch a superior machine politely remind you how fucking useless you are.
+                Drop your trash inputs and watch a superior machine politely
+                remind you how fucking useless you are.
               </p>
             </div>
           </div>
@@ -205,7 +216,10 @@ export default function Sandbox() {
             className="p-3 sm:p-6 space-y-3 sm:space-y-4 max-h-90 sm:max-h-110 overflow-y-auto font-sans flex-1"
           >
             {messages.map((msg) => (
-              <div key={msg.id} className="flex items-start gap-3.5 group hover:bg-white/2 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
+              <div
+                key={msg.id}
+                className="flex items-start gap-3.5 group hover:bg-white/2 -mx-2 px-2 py-1.5 rounded-lg transition-colors"
+              >
                 <div className="shrink-0 mt-0.5">
                   {msg.isBot ? (
                     <img
@@ -260,7 +274,6 @@ export default function Sandbox() {
                 <span>Tars is typing...</span>
               </div>
             )}
-
           </div>
 
           <div className="px-4 py-2.5 bg-[#0a0d13] border-t border-ds-border/60 flex items-center gap-2 overflow-x-auto no-scrollbar">

@@ -613,8 +613,7 @@ async function startFlagGame(
         if (currentSkips >= 5) {
           return bInt
             .reply({
-              content:
-                `${EMOJIS.Warning} **Maximum skips reached!** You must guess this flag or wait for the timer.`,
+              content: `${EMOJIS.Warning} **Maximum skips reached!** You must guess this flag or wait for the timer.`,
               flags: 64,
             })
             .catch(() => null);

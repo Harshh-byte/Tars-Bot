@@ -1,7 +1,12 @@
 import { ComponentType } from "discord.js";
 import logger from "../../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { getUserFamily, marryUsers, getAllSiblings, getFullFamilyNetwork } from "../../../services/database.js";
+import {
+  getUserFamily,
+  marryUsers,
+  getAllSiblings,
+  getFullFamilyNetwork,
+} from "../../../services/database.js";
 
 export const aliases = [];
 
@@ -185,7 +190,8 @@ export async function execute(interaction, client) {
           const neighbors = [];
           if (fam.partnerId) neighbors.push(fam.partnerId);
           if (Array.isArray(fam.parentIds)) neighbors.push(...fam.parentIds);
-          if (Array.isArray(fam.stepParentIds)) neighbors.push(...fam.stepParentIds);
+          if (Array.isArray(fam.stepParentIds))
+            neighbors.push(...fam.stepParentIds);
           if (Array.isArray(fam.childrenIds)) {
             for (const c of fam.childrenIds) {
               if (!mutualChildren.has(c)) neighbors.push(c);
@@ -269,7 +275,9 @@ export async function execute(interaction, client) {
     collector.on("collect", async (btnInt) => {
       if (btnInt.user.id !== targetUser.id) {
         const roast =
-          unauthorizedRoasts[Math.floor(Math.random() * unauthorizedRoasts.length)];
+          unauthorizedRoasts[
+            Math.floor(Math.random() * unauthorizedRoasts.length)
+          ];
         return btnInt.reply({
           content: roast,
           flags: 64,

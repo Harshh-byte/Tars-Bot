@@ -1,4 +1,4 @@
-import { PermissionFlagsBits, MessageFlags, EmbedBuilder } from "discord.js";
+import { PermissionFlagsBits } from "discord.js";
 import { EMBED_COLORS } from "../../utils/embeds.js";
 import { EMOJIS } from "../../utils/emojis.js";
 import logger from "../../utils/logger.js";
@@ -16,11 +16,11 @@ export const data = {
       options: [
         {
           name: "count",
-          description: "Number of messages (up to 100).",
+          description: "Number of messages (up to 1000).",
           type: 4,
           required: true,
           min_value: 1,
-          max_value: 100,
+          max_value: 1000,
         },
       ],
     },
@@ -37,11 +37,11 @@ export const data = {
         },
         {
           name: "count",
-          description: "Number of messages (up to 100).",
+          description: "Number of messages (up to 1000).",
           type: 4,
           required: true,
           min_value: 1,
-          max_value: 100,
+          max_value: 1000,
         },
       ],
     },
@@ -52,16 +52,34 @@ export const data = {
       options: [
         {
           name: "count",
-          description: "Number of messages (up to 100).",
+          description: "Number of messages (up to 1000).",
           type: 4,
           required: true,
           min_value: 1,
-          max_value: 100,
+          max_value: 1000,
         },
       ],
     },
   ],
 };
+
+function buildCard(content, accentColor, ephemeral = false) {
+  return {
+    flags: ephemeral ? 32832 : 32768,
+    components: [
+      {
+        type: 17,
+        accent_color: accentColor,
+        components: [
+          {
+            type: 10,
+            content,
+          },
+        ],
+      },
+    ],
+  };
+}
 
 async function sendResponse(interaction, payload, autoDeleteMs = 0) {
   try {
@@ -106,16 +124,14 @@ export async function execute(interaction, client) {
     !memberPermissions.has(PermissionFlagsBits.ManageMessages) &&
     !memberPermissions.has(PermissionFlagsBits.Administrator)
   ) {
-    const deniedEmbed = new EmbedBuilder()
-      .setColor(EMBED_COLORS.ERROR)
-      .setDescription(
-        "You need the `Manage Messages` permission to use this command.",
-      );
-
     return sendResponse(
       interaction,
-      { embeds: [deniedEmbed], flags: MessageFlags.Ephemeral },
-      5000,
+      buildCard(
+        "You need the `Manage Messages` permission to use this command.",
+        EMBED_COLORS.ERROR,
+        isSlash,
+      ),
+      isSlash ? 0 : 5000,
     );
   }
 
@@ -131,16 +147,14 @@ export async function execute(interaction, client) {
       missing.push("`Read Message History`");
 
     if (missing.length > 0) {
-      const botDeniedEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.ERROR)
-        .setDescription(
-          `${EMOJIS.Failed} I don't have permission to purge messages in ${interaction.channel}! Missing permissions: ${missing.join(", ")}.`,
-        );
-
       return sendResponse(
         interaction,
-        { embeds: [botDeniedEmbed], flags: MessageFlags.Ephemeral },
-        5000,
+        buildCard(
+          `${EMOJIS.Failed} I don't have permission to purge messages in ${interaction.channel}! Missing permissions: ${missing.join(", ")}.`,
+          EMBED_COLORS.ERROR,
+          isSlash,
+        ),
+        isSlash ? 0 : 5000,
       );
     }
   }
@@ -196,19 +210,17 @@ export async function execute(interaction, client) {
       triggerMsg.delete().catch(() => {});
     }
 
-    const missingCountEmbed = new EmbedBuilder()
-      .setColor(EMBED_COLORS.WARNING)
-      .setDescription(
-        `${EMOJIS.Warning} Please specify the number of messages to purge.`,
-      );
-
     return sendResponse(
       interaction,
-      { embeds: [missingCountEmbed], flags: MessageFlags.Ephemeral },
+      buildCard(
+        `${EMOJIS.Warning} Please specify the number of messages to purge.`,
+        EMBED_COLORS.WARNING,
+        isSlash,
+      ),
       isSlash ? 0 : 5000,
     );
   }
-  count = Math.min(count, 100);
+  count = Math.min(count, 1000);
 
   if (targetUser && filterType === "any") {
     filterType = "user";
@@ -221,86 +233,76 @@ export async function execute(interaction, client) {
   }
 
   try {
-    let fetchLimit = count;
-    if (!isSlash) {
-      fetchLimit = count + 5;
-    }
-    if (filterType !== "any" || targetUser) {
-      fetchLimit = Math.min(count * 4, 100);
-    } else {
-      fetchLimit = Math.min(fetchLimit, 100);
-    }
-
-    const fetched = await interaction.channel.messages.fetch({
-      limit: fetchLimit,
-    });
-
-    let messagesToDelete = Array.from(fetched.values());
-
     const triggerId = triggerMsg?.id || interaction.id;
-    if (triggerId) {
-      messagesToDelete = messagesToDelete.filter((m) => m.id !== triggerId);
-    }
     if (triggerMsg && typeof triggerMsg.delete === "function") {
       await triggerMsg.delete().catch(() => {});
     }
 
-    if (filterType === "bot" || filterType === "bots") {
-      messagesToDelete = messagesToDelete.filter((m) => m.author.bot);
-    } else if (filterType === "user" || targetUser) {
-      if (targetUser) {
-        messagesToDelete = messagesToDelete.filter(
-          (m) => m.author.id === targetUser.id,
-        );
-      } else {
-        messagesToDelete = messagesToDelete.filter((m) => !m.author.bot);
+    const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
+    let deletedCount = 0;
+    let lastId = undefined;
+    let iterations = 0;
+
+    while (deletedCount < count && iterations < 20) {
+      iterations++;
+      const fetchOptions = { limit: 100 };
+      if (lastId) fetchOptions.before = lastId;
+
+      const fetched = await interaction.channel.messages.fetch(fetchOptions);
+      if (!fetched || fetched.size === 0) break;
+
+      const allFetched = Array.from(fetched.values());
+      lastId = allFetched[allFetched.length - 1].id;
+
+      let candidates = allFetched.filter(
+        (m) => m.id !== triggerId && m.createdTimestamp > fourteenDaysAgo,
+      );
+
+      if (filterType === "bot" || filterType === "bots") {
+        candidates = candidates.filter((m) => m.author.bot);
+      } else if (filterType === "user" || targetUser) {
+        if (targetUser) {
+          candidates = candidates.filter((m) => m.author.id === targetUser.id);
+        } else {
+          candidates = candidates.filter((m) => !m.author.bot);
+        }
+      }
+
+      const remaining = count - deletedCount;
+      const toDelete = candidates.slice(0, remaining);
+
+      if (toDelete.length > 0) {
+        const deleted = await interaction.channel.bulkDelete(toDelete, true);
+        deletedCount += deleted.size;
+      }
+
+      if (
+        fetched.size < 100 ||
+        allFetched.some((m) => m.createdTimestamp <= fourteenDaysAgo)
+      ) {
+        break;
       }
     }
 
-    const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
-    messagesToDelete = messagesToDelete.filter(
-      (m) => m.createdTimestamp > fourteenDaysAgo,
-    );
-
-    messagesToDelete = messagesToDelete.slice(0, count);
-
-    if (messagesToDelete.length === 0) {
-      if (!isSlash && triggerMsg && typeof triggerMsg.delete === "function") {
-        triggerMsg.delete().catch(() => {});
-      }
-
-      const emptyEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.WARNING)
-        .setDescription(
-          `${EMOJIS.Warning} No messages found eligible for purge.`,
-        );
-
+    if (deletedCount === 0) {
       return sendResponse(
         interaction,
-        { embeds: [emptyEmbed], flags: MessageFlags.Ephemeral },
+        buildCard(
+          `${EMOJIS.Warning} No messages found eligible for purge.`,
+          EMBED_COLORS.WARNING,
+          isSlash,
+        ),
         isSlash ? 0 : 5000,
       );
     }
 
-    const deleted = await interaction.channel.bulkDelete(
-      messagesToDelete,
-      true,
-    );
-    const deletedCount = deleted.size;
-
-    if (!isSlash && triggerMsg && typeof triggerMsg.delete === "function") {
-      triggerMsg.delete().catch(() => {});
-    }
-
-    const successEmbed = new EmbedBuilder()
-      .setColor(EMBED_COLORS.SUCCESS)
-      .setDescription(
-        `${EMOJIS.Success} Successfully purged **${deletedCount}** message${deletedCount === 1 ? "" : "s"}.`,
-      );
-
     return sendResponse(
       interaction,
-      { embeds: [successEmbed], flags: MessageFlags.Ephemeral },
+      buildCard(
+        `${EMOJIS.Success} Successfully purged **${deletedCount}** message${deletedCount === 1 ? "" : "s"}.`,
+        EMBED_COLORS.SUCCESS,
+        isSlash,
+      ),
       isSlash ? 0 : 5000,
     );
   } catch (error) {
@@ -310,15 +312,13 @@ export async function execute(interaction, client) {
       triggerMsg.delete().catch(() => {});
     }
 
-    const errorEmbed = new EmbedBuilder()
-      .setColor(EMBED_COLORS.ERROR)
-      .setDescription(
-        `${EMOJIS.Failed} Failed to purge messages.`,
-      );
-
     return sendResponse(
       interaction,
-      { embeds: [errorEmbed], flags: MessageFlags.Ephemeral },
+      buildCard(
+        `${EMOJIS.Failed} Failed to purge messages.`,
+        EMBED_COLORS.ERROR,
+        isSlash,
+      ),
       isSlash ? 0 : 5000,
     );
   }

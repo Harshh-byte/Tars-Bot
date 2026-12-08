@@ -30,9 +30,7 @@ export default function SpotlightCard({
           zIndex: 0,
         }}
       />
-      <div className="relative z-10 w-full h-full">
-        {children}
-      </div>
+      <div className="relative z-10 w-full h-full">{children}</div>
     </div>
   );
 }

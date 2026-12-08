@@ -20,12 +20,7 @@ export const data = {
   ],
 };
 
-const PHRASES = [
-  "Hey! Look over here!",
-  "Poke poke!",
-  "Notice me!",
-  "Boop!",
-];
+const PHRASES = ["Hey! Look over here!", "Poke poke!", "Notice me!", "Boop!"];
 
 const BACK_PHRASES = [
   "Poked right back!",
@@ -48,7 +43,12 @@ function getShortDisplayName(user, member) {
   return name.trim().split(/\s+/)[0];
 }
 
-function buildCard(content, gifUrl, buttons = [], accentColor = EMBED_COLORS.ORANGE) {
+function buildCard(
+  content,
+  gifUrl,
+  buttons = [],
+  accentColor = EMBED_COLORS.ORANGE,
+) {
   const containerComponents = [
     {
       type: 10,
@@ -120,7 +120,12 @@ export async function execute(interaction, client) {
     }
 
     if (!target) {
-      const payload = buildCard("Poking the air? Mention someone to poke.", null, [], EMBED_COLORS.WARNING);
+      const payload = buildCard(
+        "Poking the air? Mention someone to poke.",
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply({ ...payload, flags: 32832 });
     }
 
@@ -132,7 +137,12 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(randomRoast, null, [], EMBED_COLORS.WARNING);
+      const selfPayload = buildCard(
+        randomRoast,
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply(selfPayload);
     }
 
@@ -174,7 +184,12 @@ export async function execute(interaction, client) {
     ];
 
     const content = `**${senderShortName}** poked **${targetShortName}**! ${phrase}`;
-    const initialPayload = buildCard(content, gifUrl, buttons, EMBED_COLORS.ORANGE);
+    const initialPayload = buildCard(
+      content,
+      gifUrl,
+      buttons,
+      EMBED_COLORS.ORANGE,
+    );
 
     const response = await sendAndFetchReply(interaction, initialPayload);
 
@@ -210,7 +225,12 @@ export async function execute(interaction, client) {
       }
 
       const replyContent = `**${pokerShortName}** poked **${senderShortName}** back! ${backPhrase}`;
-      const replyPayload = buildCard(replyContent, newGif, [], EMBED_COLORS.ORANGE);
+      const replyPayload = buildCard(
+        replyContent,
+        newGif,
+        [],
+        EMBED_COLORS.ORANGE,
+      );
 
       await i.followUp(replyPayload);
     });

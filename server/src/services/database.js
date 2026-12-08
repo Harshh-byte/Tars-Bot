@@ -518,24 +518,44 @@ export async function deleteAutoMemeConfig(serverId) {
 
 export async function getUserFamily(serverId, userId) {
   if (!serverId || !userId || serverId === "DM") {
-    return { partnerId: null, marriedAt: null, parentIds: [], stepParentIds: [], childrenIds: [] };
+    return {
+      partnerId: null,
+      marriedAt: null,
+      parentIds: [],
+      stepParentIds: [],
+      childrenIds: [],
+    };
   }
   try {
-    const doc = await serverDoc(serverId).collection("families").doc(userId).get();
+    const doc = await serverDoc(serverId)
+      .collection("families")
+      .doc(userId)
+      .get();
     if (doc.exists) {
       const data = doc.data();
       return {
         partnerId: data.partnerId || null,
         marriedAt: data.marriedAt || null,
         parentIds: Array.isArray(data.parentIds) ? data.parentIds : [],
-        stepParentIds: Array.isArray(data.stepParentIds) ? data.stepParentIds : [],
+        stepParentIds: Array.isArray(data.stepParentIds)
+          ? data.stepParentIds
+          : [],
         childrenIds: Array.isArray(data.childrenIds) ? data.childrenIds : [],
       };
     }
   } catch (err) {
-    logger.error(`Failed to fetch user family for ${userId} in ${serverId}:`, err);
+    logger.error(
+      `Failed to fetch user family for ${userId} in ${serverId}:`,
+      err,
+    );
   }
-  return { partnerId: null, marriedAt: null, parentIds: [], stepParentIds: [], childrenIds: [] };
+  return {
+    partnerId: null,
+    marriedAt: null,
+    parentIds: [],
+    stepParentIds: [],
+    childrenIds: [],
+  };
 }
 
 export async function marryUsers(serverId, user1Id, user2Id) {
@@ -555,12 +575,22 @@ export async function marryUsers(serverId, user1Id, user2Id) {
     for (const cId of fam1.childrenIds) {
       if (!fam2Children.includes(cId)) {
         const childFam = await getUserFamily(serverId, cId);
-        const allParentCount = childFam.parentIds.length + (childFam.stepParentIds || []).length;
+        const allParentCount =
+          childFam.parentIds.length + (childFam.stepParentIds || []).length;
         if (allParentCount < 2) {
           fam2Children.push(cId);
           const childRef = serverDoc(serverId).collection("families").doc(cId);
-          const updatedStepParents = Array.from(new Set([...(childFam.stepParentIds || []), user2Id]));
-          batch.set(childRef, { stepParentIds: updatedStepParents, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+          const updatedStepParents = Array.from(
+            new Set([...(childFam.stepParentIds || []), user2Id]),
+          );
+          batch.set(
+            childRef,
+            {
+              stepParentIds: updatedStepParents,
+              updatedAt: FieldValue.serverTimestamp(),
+            },
+            { merge: true },
+          );
         }
       }
     }
@@ -568,22 +598,53 @@ export async function marryUsers(serverId, user1Id, user2Id) {
     for (const cId of fam2.childrenIds) {
       if (!fam1Children.includes(cId)) {
         const childFam = await getUserFamily(serverId, cId);
-        const allParentCount = childFam.parentIds.length + (childFam.stepParentIds || []).length;
+        const allParentCount =
+          childFam.parentIds.length + (childFam.stepParentIds || []).length;
         if (allParentCount < 2) {
           fam1Children.push(cId);
           const childRef = serverDoc(serverId).collection("families").doc(cId);
-          const updatedStepParents = Array.from(new Set([...(childFam.stepParentIds || []), user1Id]));
-          batch.set(childRef, { stepParentIds: updatedStepParents, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+          const updatedStepParents = Array.from(
+            new Set([...(childFam.stepParentIds || []), user1Id]),
+          );
+          batch.set(
+            childRef,
+            {
+              stepParentIds: updatedStepParents,
+              updatedAt: FieldValue.serverTimestamp(),
+            },
+            { merge: true },
+          );
         }
       }
     }
 
-    batch.set(fam1Ref, { partnerId: user2Id, marriedAt: now, childrenIds: Array.from(new Set(fam1Children)), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    batch.set(fam2Ref, { partnerId: user1Id, marriedAt: now, childrenIds: Array.from(new Set(fam2Children)), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    batch.set(
+      fam1Ref,
+      {
+        partnerId: user2Id,
+        marriedAt: now,
+        childrenIds: Array.from(new Set(fam1Children)),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    batch.set(
+      fam2Ref,
+      {
+        partnerId: user1Id,
+        marriedAt: now,
+        childrenIds: Array.from(new Set(fam2Children)),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
     await batch.commit();
     return true;
   } catch (err) {
-    logger.error(`Failed to marry users ${user1Id} and ${user2Id} in ${serverId}:`, err);
+    logger.error(
+      `Failed to marry users ${user1Id} and ${user2Id} in ${serverId}:`,
+      err,
+    );
     return false;
   }
 }
@@ -599,8 +660,24 @@ export async function divorceUsers(serverId, user1Id) {
     const fam1Ref = serverDoc(serverId).collection("families").doc(user1Id);
     const fam2Ref = serverDoc(serverId).collection("families").doc(partnerId);
 
-    batch.set(fam1Ref, { partnerId: null, marriedAt: null, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    batch.set(fam2Ref, { partnerId: null, marriedAt: null, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    batch.set(
+      fam1Ref,
+      {
+        partnerId: null,
+        marriedAt: null,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    batch.set(
+      fam2Ref,
+      {
+        partnerId: null,
+        marriedAt: null,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
     await batch.commit();
     return partnerId;
   } catch (err) {
@@ -619,25 +696,53 @@ export async function adoptChild(serverId, parentId, childId) {
     const parentFam = await getUserFamily(serverId, parentId);
     const childFam = await getUserFamily(serverId, childId);
 
-    const newChildren = Array.from(new Set([...parentFam.childrenIds, childId]));
+    const newChildren = Array.from(
+      new Set([...parentFam.childrenIds, childId]),
+    );
     const newParents = Array.from(new Set([...childFam.parentIds, parentId]));
 
-    batch.set(parentRef, { childrenIds: newChildren, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    batch.set(childRef, { parentIds: newParents, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    batch.set(
+      parentRef,
+      { childrenIds: newChildren, updatedAt: FieldValue.serverTimestamp() },
+      { merge: true },
+    );
+    batch.set(
+      childRef,
+      { parentIds: newParents, updatedAt: FieldValue.serverTimestamp() },
+      { merge: true },
+    );
 
     if (parentFam.partnerId) {
-      const spouseRef = serverDoc(serverId).collection("families").doc(parentFam.partnerId);
+      const spouseRef = serverDoc(serverId)
+        .collection("families")
+        .doc(parentFam.partnerId);
       const spouseFam = await getUserFamily(serverId, parentFam.partnerId);
-      const spouseChildren = Array.from(new Set([...spouseFam.childrenIds, childId]));
+      const spouseChildren = Array.from(
+        new Set([...spouseFam.childrenIds, childId]),
+      );
       newParents.push(parentFam.partnerId);
-      batch.set(spouseRef, { childrenIds: spouseChildren, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-      batch.set(childRef, { parentIds: Array.from(new Set(newParents)) }, { merge: true });
+      batch.set(
+        spouseRef,
+        {
+          childrenIds: spouseChildren,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+      batch.set(
+        childRef,
+        { parentIds: Array.from(new Set(newParents)) },
+        { merge: true },
+      );
     }
 
     await batch.commit();
     return true;
   } catch (err) {
-    logger.error(`Failed to adopt ${childId} by ${parentId} in ${serverId}:`, err);
+    logger.error(
+      `Failed to adopt ${childId} by ${parentId} in ${serverId}:`,
+      err,
+    );
     return false;
   }
 }
@@ -652,17 +757,36 @@ export async function disownChild(serverId, parentId, childId) {
     const parentFam = await getUserFamily(serverId, parentId);
     const childFam = await getUserFamily(serverId, childId);
 
-    const updatedChildren = parentFam.childrenIds.filter((id) => id !== childId);
+    const updatedChildren = parentFam.childrenIds.filter(
+      (id) => id !== childId,
+    );
     const updatedParents = childFam.parentIds.filter((id) => id !== parentId);
-    const updatedStepParents = (childFam.stepParentIds || []).filter((id) => id !== parentId);
+    const updatedStepParents = (childFam.stepParentIds || []).filter(
+      (id) => id !== parentId,
+    );
 
-    batch.set(parentRef, { childrenIds: updatedChildren, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    batch.set(childRef, { parentIds: updatedParents, stepParentIds: updatedStepParents, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    batch.set(
+      parentRef,
+      { childrenIds: updatedChildren, updatedAt: FieldValue.serverTimestamp() },
+      { merge: true },
+    );
+    batch.set(
+      childRef,
+      {
+        parentIds: updatedParents,
+        stepParentIds: updatedStepParents,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
 
     await batch.commit();
     return true;
   } catch (err) {
-    logger.error(`Failed to disown ${childId} by ${parentId} in ${serverId}:`, err);
+    logger.error(
+      `Failed to disown ${childId} by ${parentId} in ${serverId}:`,
+      err,
+    );
     return false;
   }
 }
@@ -671,7 +795,9 @@ export async function getAllSiblings(serverId, userId) {
   if (!serverId || !userId) return [];
   try {
     const fam = await getUserFamily(serverId, userId);
-    const allParentIds = Array.from(new Set([...(fam.parentIds || []), ...(fam.stepParentIds || [])]));
+    const allParentIds = Array.from(
+      new Set([...(fam.parentIds || []), ...(fam.stepParentIds || [])]),
+    );
     if (allParentIds.length === 0) return [];
 
     const siblingsSet = new Set();
@@ -723,7 +849,10 @@ export async function getFullFamilyNetwork(serverId, startUserId) {
 export async function removeUserFromFamily(serverId, userId) {
   if (!serverId || !userId || serverId === "DM") return;
 
-  const familiesCol = db.collection("servers").doc(serverId).collection("families");
+  const familiesCol = db
+    .collection("servers")
+    .doc(serverId)
+    .collection("families");
   const famRef = familiesCol.doc(userId);
   const famDoc = await famRef.get();
   if (!famDoc.exists) return;
@@ -756,7 +885,9 @@ export async function removeUserFromFamily(serverId, userId) {
     });
   }
 
-  const childrenIds = Array.isArray(famData.childrenIds) ? famData.childrenIds : [];
+  const childrenIds = Array.isArray(famData.childrenIds)
+    ? famData.childrenIds
+    : [];
   for (const cId of childrenIds) {
     queueUpdate(cId, {
       parentIds: FieldValue.arrayRemove(userId),

@@ -1,4 +1,3 @@
-import { EmbedBuilder } from "discord.js";
 import logger from "../../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../../utils/embeds.js";
@@ -57,11 +56,21 @@ export async function execute(interaction, client) {
       ];
       const randomRoast = roasts[Math.floor(Math.random() * roasts.length)];
 
-      const embed = new EmbedBuilder()
-        .setDescription(`${authorMention}: ${randomRoast}`)
-        .setColor(EMBED_COLORS.GREY);
-
-      return interaction.reply({ embeds: [embed] });
+      return interaction.reply({
+        flags: 32768,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.GREY,
+            components: [
+              {
+                type: 10,
+                content: `${authorMention}: ${randomRoast}`,
+              },
+            ],
+          },
+        ],
+      });
     }
 
     const iq = Math.floor(Math.random() * 151);
@@ -72,13 +81,21 @@ export async function execute(interaction, client) {
 
     const textPrefix = isSelf ? "Your" : `${targetMention}'s`;
 
-    const embed = new EmbedBuilder()
-      .setDescription(
-        `${authorMention}: ${emoji} ${textPrefix} IQ is \`${iq}\` \n\n-# ${category}`,
-      )
-      .setColor(EMBED_COLORS.GREY);
-
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: EMBED_COLORS.GREY,
+          components: [
+            {
+              type: 10,
+              content: `${authorMention}: ${emoji} ${textPrefix} IQ is \`${iq}\` \n\n-# ${category}`,
+            },
+          ],
+        },
+      ],
+    });
   } catch (err) {
     logger.error("Error in IQ command handler:", err);
     Sentry.captureException(err);

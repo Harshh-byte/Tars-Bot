@@ -1,15 +1,5 @@
-import { EmbedBuilder } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-
-const DICE_EMOJIS = {
-  1: "⚀",
-  2: "⚁",
-  3: "⚂",
-  4: "⚃",
-  5: "⚄",
-  6: "⚅",
-};
 
 const FALLBACK_ROLL_REMARKS = {
   6: "A natural 6. Statistically rare, don't get used to it.",
@@ -28,7 +18,6 @@ export const data = {
 export async function execute(interaction, client, { buildAiReply } = {}) {
   try {
     const roll = Math.floor(Math.random() * 6) + 1;
-    const emoji = DICE_EMOJIS[roll] || "🎲";
     let aiCommentary =
       roll === 6
         ? FALLBACK_ROLL_REMARKS[6]
@@ -52,15 +41,24 @@ export async function execute(interaction, client, { buildAiReply } = {}) {
 
     const userMention = `<@${interaction.user.id}>`;
 
-    const embed = new EmbedBuilder()
-      .setDescription(
-        `${userMention} rolled a dice...\n\n` +
-          `🎲 Result: **${emoji} ${roll}**\n\n` +
-          `*TARS: ${aiCommentary}*`,
-      )
-      .setColor(Math.floor(Math.random() * 16777215));
-
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: Math.floor(Math.random() * 16777215),
+          components: [
+            {
+              type: 10,
+              content:
+                `${userMention} rolled a dice...\n\n` +
+                `🎲 Result: **${roll}**\n\n` +
+                `*TARS: ${aiCommentary}*`,
+            },
+          ],
+        },
+      ],
+    });
   } catch (err) {
     logger.error("Error in Dice Roll command execution:", err);
     Sentry.captureException(err);

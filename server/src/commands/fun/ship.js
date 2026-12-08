@@ -1,4 +1,4 @@
-import { EmbedBuilder, AttachmentBuilder } from "discord.js";
+import { AttachmentBuilder } from "discord.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
@@ -134,11 +134,21 @@ export async function execute(interaction, client) {
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
 
-      const embed = new EmbedBuilder()
-        .setDescription(`${mention} ${randomRoast}`)
-        .setColor(EMBED_COLORS.WARNING);
-
-      return interaction.reply({ embeds: [embed] });
+      return interaction.reply({
+        flags: 32768,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.WARNING,
+            components: [
+              {
+                type: 10,
+                content: `${mention} ${randomRoast}`,
+              },
+            ],
+          },
+        ],
+      });
     }
 
     if (target1.id === client.user.id || target2.id === client.user.id) {
@@ -152,11 +162,21 @@ export async function execute(interaction, client) {
       const randomRoast =
         sarcasticRoasts[Math.floor(Math.random() * sarcasticRoasts.length)];
 
-      const embed = new EmbedBuilder()
-        .setDescription(`${authorMention} ${randomRoast}`)
-        .setColor(EMBED_COLORS.ERROR);
-
-      return interaction.reply({ embeds: [embed] });
+      return interaction.reply({
+        flags: 32768,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.ERROR,
+            components: [
+              {
+                type: 10,
+                content: `${authorMention} ${randomRoast}`,
+              },
+            ],
+          },
+        ],
+      });
     } else if (target1.bot || target2.bot) {
       const authorMention = `<@${interaction.user.id}>`;
       const botRoasts = [
@@ -168,11 +188,21 @@ export async function execute(interaction, client) {
       const randomRoast =
         botRoasts[Math.floor(Math.random() * botRoasts.length)];
 
-      const embed = new EmbedBuilder()
-        .setDescription(`${authorMention} ${randomRoast}`)
-        .setColor(EMBED_COLORS.ERROR);
-
-      return interaction.reply({ embeds: [embed] });
+      return interaction.reply({
+        flags: 32768,
+        components: [
+          {
+            type: 17,
+            accent_color: EMBED_COLORS.ERROR,
+            components: [
+              {
+                type: 10,
+                content: `${authorMention} ${randomRoast}`,
+              },
+            ],
+          },
+        ],
+      });
     }
 
     const percentage = calculateShipScore(target1.id, target2.id);
@@ -352,10 +382,24 @@ export async function execute(interaction, client) {
       ctx.fillStyle = heartGrad;
       ctx.beginPath();
       ctx.moveTo(heartX - gap, heartY + topCurveHeight);
-      ctx.bezierCurveTo(heartX - gap, heartY, heartX - heartSize / 2 - gap, heartY, heartX - heartSize / 2 - gap, heartY + topCurveHeight);
-      ctx.bezierCurveTo(heartX - heartSize / 2 - gap, heartY + (heartSize + topCurveHeight) / 2, heartX - gap, heartY + (heartSize + topCurveHeight) / 1.4, heartX - gap, heartY + heartSize);
+      ctx.bezierCurveTo(
+        heartX - gap,
+        heartY,
+        heartX - heartSize / 2 - gap,
+        heartY,
+        heartX - heartSize / 2 - gap,
+        heartY + topCurveHeight,
+      );
+      ctx.bezierCurveTo(
+        heartX - heartSize / 2 - gap,
+        heartY + (heartSize + topCurveHeight) / 2,
+        heartX - gap,
+        heartY + (heartSize + topCurveHeight) / 1.4,
+        heartX - gap,
+        heartY + heartSize,
+      );
       ctx.lineTo(heartX - gap - 6, heartY + heartSize * 0.72);
-      ctx.lineTo(heartX - gap + 5, heartY + heartSize * 0.50);
+      ctx.lineTo(heartX - gap + 5, heartY + heartSize * 0.5);
       ctx.lineTo(heartX - gap - 6, heartY + heartSize * 0.28);
       ctx.lineTo(heartX - gap, heartY + topCurveHeight);
       ctx.closePath();
@@ -370,11 +414,25 @@ export async function execute(interaction, client) {
       ctx.beginPath();
       ctx.moveTo(heartX + gap, heartY + topCurveHeight + offsetRightY);
       ctx.lineTo(heartX + gap - 6, heartY + heartSize * 0.28 + offsetRightY);
-      ctx.lineTo(heartX + gap + 5, heartY + heartSize * 0.50 + offsetRightY);
+      ctx.lineTo(heartX + gap + 5, heartY + heartSize * 0.5 + offsetRightY);
       ctx.lineTo(heartX + gap - 6, heartY + heartSize * 0.72 + offsetRightY);
       ctx.lineTo(heartX + gap, heartY + heartSize + offsetRightY);
-      ctx.bezierCurveTo(heartX + gap, heartY + (heartSize + topCurveHeight) / 1.4 + offsetRightY, heartX + heartSize / 2 + gap, heartY + (heartSize + topCurveHeight) / 2 + offsetRightY, heartX + heartSize / 2 + gap, heartY + topCurveHeight + offsetRightY);
-      ctx.bezierCurveTo(heartX + heartSize / 2 + gap, heartY + offsetRightY, heartX + gap, heartY + offsetRightY, heartX + gap, heartY + topCurveHeight + offsetRightY);
+      ctx.bezierCurveTo(
+        heartX + gap,
+        heartY + (heartSize + topCurveHeight) / 1.4 + offsetRightY,
+        heartX + heartSize / 2 + gap,
+        heartY + (heartSize + topCurveHeight) / 2 + offsetRightY,
+        heartX + heartSize / 2 + gap,
+        heartY + topCurveHeight + offsetRightY,
+      );
+      ctx.bezierCurveTo(
+        heartX + heartSize / 2 + gap,
+        heartY + offsetRightY,
+        heartX + gap,
+        heartY + offsetRightY,
+        heartX + gap,
+        heartY + topCurveHeight + offsetRightY,
+      );
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -386,9 +444,30 @@ export async function execute(interaction, client) {
         ctx.beginPath();
         const topCurveHeight = size * 0.3;
         ctx.moveTo(x, y + topCurveHeight);
-        ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
-        ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
-        ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+        ctx.bezierCurveTo(
+          x,
+          y,
+          x - size / 2,
+          y,
+          x - size / 2,
+          y + topCurveHeight,
+        );
+        ctx.bezierCurveTo(
+          x - size / 2,
+          y + (size + topCurveHeight) / 2,
+          x,
+          y + (size + topCurveHeight) / 1.4,
+          x,
+          y + size,
+        );
+        ctx.bezierCurveTo(
+          x,
+          y + (size + topCurveHeight) / 1.4,
+          x + size / 2,
+          y + (size + topCurveHeight) / 2,
+          x + size / 2,
+          y + topCurveHeight,
+        );
         ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
         ctx.closePath();
         ctx.fillStyle = fill;
@@ -464,20 +543,37 @@ export async function execute(interaction, client) {
               ? 0x3b82f6
               : 0xef4444;
 
-    const embed = new EmbedBuilder()
-      .setAuthor({
-        name: `💘 ${name1}  x  ${name2}`,
-      })
-      .setDescription(
-        `> **Ship Name:** \`${shipName}\`\n` +
-          `> **Compatibility:** \`${percentage}%\`\n\n` +
-          `### ${title}\n` +
-          `> *${comment}*`,
-      )
-      .setColor(embedColor)
-      .setImage("attachment://ship.png");
-
-    await interaction.reply({ embeds: [embed], files: [attachment] });
+    await interaction.reply({
+      flags: 32768,
+      files: [attachment],
+      components: [
+        {
+          type: 17,
+          accent_color: embedColor,
+          components: [
+            {
+              type: 10,
+              content:
+                `### 💘 ${name1}  x  ${name2}\n\n` +
+                `> **Ship Name:** \`${shipName}\`\n` +
+                `> **Compatibility:** \`${percentage}%\`\n\n` +
+                `### ${title}\n` +
+                `> *${comment}*`,
+            },
+            {
+              type: 12,
+              items: [
+                {
+                  media: {
+                    url: "attachment://ship.png",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
   } catch (err) {
     logger.error("Error in Ship command handler:", err);
     Sentry.captureException(err);

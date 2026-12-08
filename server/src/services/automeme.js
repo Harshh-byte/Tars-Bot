@@ -17,7 +17,8 @@ const postedMemeUrls = new Set();
 
 function formatUpvotes(num) {
   if (!num) return "0";
-  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
+  if (num >= 1_000_000)
+    return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
   if (num >= 1_000) return (num / 1_000).toFixed(1).replace(/\.0$/, "") + "k";
   return num.toString();
 }
@@ -49,7 +50,8 @@ async function fetchMeme() {
     const freshBatch = topBatch.filter((m) => !postedMemeUrls.has(m.url));
     const selectionPool = freshBatch.length > 0 ? freshBatch : topBatch;
 
-    const chosen = selectionPool[Math.floor(Math.random() * selectionPool.length)];
+    const chosen =
+      selectionPool[Math.floor(Math.random() * selectionPool.length)];
     if (chosen?.url) {
       postedMemeUrls.add(chosen.url);
       if (postedMemeUrls.size > 200) {

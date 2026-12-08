@@ -21,22 +21,25 @@ export async function execute(guild, client) {
       try {
         const owner = await client.users.fetch(process.env.OWNER_ID);
         const memberCount = guild.memberCount || 0;
-        const guildIcon = guild.iconURL?.({ dynamic: true, size: 256 }) || null;
+        const guildIcon = guild.iconURL?.({ dynamic: true, size: 512 }) || null;
         const guildOwner = await guild.fetchOwner?.().catch(() => null);
         const totalGuilds = client.guilds.cache.size;
 
-        const ownerName = guildOwner?.user?.tag || guildOwner?.user?.username || "Unknown";
+        const ownerName =
+          guildOwner?.user?.tag || guildOwner?.user?.username || "Unknown";
 
         const ownerEmbed = new EmbedBuilder()
           .setColor("#ed4245")
           .setTitle(`${EMOJIS.Exit} ${titleText}`)
           .setDescription(
             `### ${guild.name}\n\n` +
-            `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
-            `> • **Owner:** \`${ownerName}\`\n` +
-            `> • **Servers:** \`${totalGuilds}\``,
+              `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
+              `> • **Owner:** \`${ownerName}\`\n` +
+              `> • **Servers:** \`${totalGuilds}\``,
           )
-          .setFooter({ text: `${totalGuilds} Servers Remaining • ID: ${guild.id}` });
+          .setFooter({
+            text: `${totalGuilds} Servers Remaining • ID: ${guild.id}`,
+          });
 
         if (guildIcon) {
           ownerEmbed.setThumbnail(guildIcon);
@@ -54,4 +57,3 @@ export async function execute(guild, client) {
     Sentry.captureException(err);
   }
 }
-

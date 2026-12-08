@@ -54,7 +54,14 @@ function truncateName(name, maxLen = 14) {
   return name.length > maxLen ? name.substring(0, maxLen - 1) + "…" : name;
 }
 
-async function renderLeaderboardCanvas(categoryName, pagePlayers, startIndex, currentPage, totalPages, themeColor = "#6366f1") {
+async function renderLeaderboardCanvas(
+  categoryName,
+  pagePlayers,
+  startIndex,
+  currentPage,
+  totalPages,
+  themeColor = "#6366f1",
+) {
   const width = 1200;
   const height = 750;
   const canvas = createCanvas(width, height);
@@ -148,14 +155,26 @@ async function renderLeaderboardCanvas(categoryName, pagePlayers, startIndex, cu
           const aX = cardX + 80;
           const aY = cardY + (rowHeight - avatarSize) / 2;
           ctx.beginPath();
-          ctx.arc(aX + avatarSize / 2, aY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+          ctx.arc(
+            aX + avatarSize / 2,
+            aY + avatarSize / 2,
+            avatarSize / 2,
+            0,
+            Math.PI * 2,
+          );
           ctx.clip();
           ctx.drawImage(img, aX, aY, avatarSize, avatarSize);
           ctx.restore();
 
           ctx.save();
           ctx.beginPath();
-          ctx.arc(aX + avatarSize / 2, aY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+          ctx.arc(
+            aX + avatarSize / 2,
+            aY + avatarSize / 2,
+            avatarSize / 2,
+            0,
+            Math.PI * 2,
+          );
           ctx.strokeStyle = borderStroke;
           ctx.lineWidth = 2.5;
           ctx.stroke();
@@ -166,7 +185,11 @@ async function renderLeaderboardCanvas(categoryName, pagePlayers, startIndex, cu
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 22px sans-serif";
-    ctx.fillText(truncateName(player.displayName || player.username, 14), cardX + 155, cardY + 42);
+    ctx.fillText(
+      truncateName(player.displayName || player.username, 14),
+      cardX + 155,
+      cardY + 42,
+    );
 
     ctx.fillStyle = themeColor;
     ctx.font = "700 18px sans-serif";
@@ -275,8 +298,14 @@ async function buildLbPayload(guild, category, page = 1, userId = null) {
         activePlayers.push({
           ...player,
           username: member.user.username,
-          displayName: member.displayName || member.user.displayName || member.user.username,
-          avatarUrl: member.user.displayAvatarURL({ extension: "png", size: 128 }),
+          displayName:
+            member.displayName ||
+            member.user.displayName ||
+            member.user.username,
+          avatarUrl: member.user.displayAvatarURL({
+            extension: "png",
+            size: 128,
+          }),
         });
         if (userId && player.userId === userId && !userRankInfo) {
           userRankInfo = {
@@ -346,7 +375,8 @@ async function buildLbPayload(guild, category, page = 1, userId = null) {
   const containerComponents = [
     {
       type: 10,
-      content: `### 🏆 ${categoryName} Leaderboard\n${userRankText ? `-# ${userRankText}` : ""}`.trim(),
+      content:
+        `### 🏆 ${categoryName} Leaderboard\n${userRankText ? `-# ${userRankText}` : ""}`.trim(),
     },
     {
       type: 12,

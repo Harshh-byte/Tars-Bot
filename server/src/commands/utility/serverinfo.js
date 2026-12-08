@@ -1,7 +1,6 @@
-import { EmbedBuilder } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { EMBED_COLORS} from "../../utils/embeds.js";
+import { EMBED_COLORS } from "../../utils/embeds.js";
 
 export const aliases = ["si", "server", "guildinfo"];
 
@@ -50,23 +49,42 @@ export async function execute(interaction, client) {
     let boostText = `> **Boost Level:** \`Level ${guild.premiumTier}\`\n`;
     boostText += `> **Boost Count:** \`${guild.premiumSubscriptionCount || 0}\` boosts\n`;
 
-    const embed = new EmbedBuilder()
-      .setTitle("Server Information")
-      .setColor(EMBED_COLORS.WHITE)
-      .addFields(
-        { name: "General", value: generalText },
-        { name: "Statistics", value: statsText },
-        { name: "Boost Status", value: boostText },
-      );
+    const contentText =
+      `### Server Information\n\n` +
+      `**General**\n${generalText}\n` +
+      `**Statistics**\n${statsText}\n` +
+      `**Boost Status**\n${boostText}`;
 
-    if (iconUrl) {
-      embed.setThumbnail(iconUrl);
-    }
+    const containerComponents = [
+      iconUrl
+        ? {
+            type: 9,
+            components: [{ type: 10, content: contentText }],
+            accessory: { type: 11, media: { url: iconUrl } },
+          }
+        : {
+            type: 10,
+            content: contentText,
+          },
+    ];
+
     if (bannerUrl) {
-      embed.setImage(bannerUrl);
+      containerComponents.push({
+        type: 12,
+        items: [{ media: { url: bannerUrl } }],
+      });
     }
 
-    return interaction.reply({ embeds: [embed] });
+    return interaction.reply({
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: EMBED_COLORS.WHITE,
+          components: containerComponents,
+        },
+      ],
+    });
   } catch (err) {
     logger.error("Error in ServerInfo command handler:", err);
     Sentry.captureException(err);

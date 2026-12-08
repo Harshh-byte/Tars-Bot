@@ -17,7 +17,7 @@ export default function SplitText({
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     if (containerRef.current) {
@@ -31,14 +31,14 @@ export default function SplitText({
   let charCounter = 0;
 
   return (
-    <span
-      ref={containerRef}
-      className={`inline-block ${className}`}
-    >
+    <span ref={containerRef} className={`inline-block ${className}`}>
       {words.map((word, wordIdx) => {
         const letters = word.split("");
         return (
-          <span key={wordIdx} className="inline-block whitespace-nowrap mr-[0.25em]">
+          <span
+            key={wordIdx}
+            className="inline-block whitespace-nowrap mr-[0.25em]"
+          >
             {letters.map((char, charIdx) => {
               const currentIdx = charCounter++;
               return (

@@ -1,12 +1,7 @@
-import {
-  EmbedBuilder,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { EMBED_COLORS, errorEmbed } from "../../utils/embeds.js";
+import { EMBED_COLORS } from "../../utils/embeds.js";
+import { EMOJIS } from "../../utils/emojis.js";
 
 export const aliases = ["av"];
 
@@ -46,11 +41,21 @@ export async function execute(interaction, client) {
         targetUser = await client.users.fetch(idMatch).catch(() => null);
       }
       if (!targetUser) {
-        const errEmbed = errorEmbed({
-          title: "User Not Found",
-          description: `There's no user called \`${rawInput.trim()}\`.`,
+        return interaction.reply({
+          flags: 32768,
+          components: [
+            {
+              type: 17,
+              accent_color: EMBED_COLORS.ERROR,
+              components: [
+                {
+                  type: 10,
+                  content: `### ${EMOJIS.Failed} User Not Found\nThere's no user called \`${rawInput.trim()}\`.`,
+                },
+              ],
+            },
+          ],
         });
-        return interaction.reply({ embeds: [errEmbed] });
       }
     }
 
@@ -61,21 +66,48 @@ export async function execute(interaction, client) {
     const displayName =
       targetUser.displayName || targetUser.globalName || targetUser.username;
 
-    const embed = new EmbedBuilder()
-      .setTitle(`**${displayName}'s Avatar**`)
-      .setImage(targetUser.displayAvatarURL({ size: 4096 }))
-      .setColor(EMBED_COLORS.WHITE);
-
-    const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setLabel("Open Full Image")
-        .setStyle(ButtonStyle.Link)
-        .setURL(targetUser.displayAvatarURL({ size: 4096 })),
-    );
+    const avatarUrl = targetUser.displayAvatarURL({ size: 4096 });
 
     return interaction.reply({
-      embeds: [embed],
-      components: [row],
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: EMBED_COLORS.WHITE,
+          components: [
+            {
+              type: 10,
+              content: `### ${displayName}'s Avatar`,
+            },
+            {
+              type: 12,
+              items: [
+                {
+                  media: {
+                    url: avatarUrl,
+                  },
+                },
+              ],
+            },
+            {
+              type: 14,
+              divider: true,
+              spacing: 1,
+            },
+            {
+              type: 1,
+              components: [
+                {
+                  type: 2,
+                  style: 5,
+                  label: "Open Full Image",
+                  url: avatarUrl,
+                },
+              ],
+            },
+          ],
+        },
+      ],
     });
   } catch (err) {
     logger.error("Error in Avatar command handler:", err);

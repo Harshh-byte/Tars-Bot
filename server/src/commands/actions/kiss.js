@@ -48,7 +48,12 @@ function getShortDisplayName(user, member) {
   return name.trim().split(/\s+/)[0];
 }
 
-function buildCard(content, gifUrl, buttons = [], accentColor = EMBED_COLORS.RED) {
+function buildCard(
+  content,
+  gifUrl,
+  buttons = [],
+  accentColor = EMBED_COLORS.RED,
+) {
   const containerComponents = [
     {
       type: 10,
@@ -121,7 +126,12 @@ export async function execute(interaction, client) {
     }
 
     if (!target) {
-      const payload = buildCard("Kissing the ghost next to you? Mention someone.", null, [], EMBED_COLORS.WARNING);
+      const payload = buildCard(
+        "Kissing the ghost next to you? Mention someone.",
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply({ ...payload, flags: 32832 });
     }
 
@@ -133,7 +143,12 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(randomRoast, null, [], EMBED_COLORS.WARNING);
+      const selfPayload = buildCard(
+        randomRoast,
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply(selfPayload);
     }
 
@@ -175,7 +190,12 @@ export async function execute(interaction, client) {
     ];
 
     const content = `**${senderShortName}** kissed **${targetShortName}**! ${phrase}`;
-    const initialPayload = buildCard(content, gifUrl, buttons, EMBED_COLORS.RED);
+    const initialPayload = buildCard(
+      content,
+      gifUrl,
+      buttons,
+      EMBED_COLORS.RED,
+    );
 
     const response = await sendAndFetchReply(interaction, initialPayload);
 
@@ -211,7 +231,12 @@ export async function execute(interaction, client) {
       }
 
       const replyContent = `**${kisserShortName}** kissed **${senderShortName}** back! ${backPhrase}`;
-      const replyPayload = buildCard(replyContent, newGif, [], EMBED_COLORS.RED);
+      const replyPayload = buildCard(
+        replyContent,
+        newGif,
+        [],
+        EMBED_COLORS.RED,
+      );
 
       await i.followUp(replyPayload);
     });

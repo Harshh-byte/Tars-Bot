@@ -96,9 +96,10 @@ export default function Privacy() {
               <span className="text-ds-blurple">02.</span> Retention & Purging
             </h2>
             <p className="text-ds-muted">
-              Transient chat data is processed purely in memory and immediately purged after use.
-              Persistent storage is restricted to server and user configurations, which are
-              permanently deleted after Two Months of server inactivity.
+              Transient chat data is processed purely in memory and immediately
+              purged after use. Persistent storage is restricted to server and
+              user configurations, which are permanently deleted after Two
+              Months of server inactivity.
             </p>
           </section>
 
@@ -108,9 +109,9 @@ export default function Privacy() {
               Boundaries
             </h2>
             <p className="text-ds-muted">
-              Tars operates using official Discord APIs in full compliance with Discord's
-              Developer Terms and Privacy Policy. We do not sell, trade, or share
-              server statistics or user data with third parties.
+              Tars operates using official Discord APIs in full compliance with
+              Discord's Developer Terms and Privacy Policy. We do not sell,
+              trade, or share server statistics or user data with third parties.
             </p>
           </section>
 

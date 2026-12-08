@@ -73,8 +73,7 @@ export default function Terms() {
               <span className="text-ds-blurple">02.</span> Permitted Usage
             </h2>
             <p className="text-ds-muted mb-4">
-              Tars is designed for interactive entertainment.
-              Users must not:
+              Tars is designed for interactive entertainment. Users must not:
             </p>
             <ul className="list-none pl-4 space-y-2 text-sm">
               <li className="flex items-center gap-2.5">
@@ -113,9 +112,9 @@ export default function Terms() {
             <p className="text-ds-muted">
               Tars' responses are dynamically generated and designed with a high
               level of sarcasm. The bot operators accept absolutely zero
-              liability for any output, sarcastic content, or
-              misunderstandings caused by Tars' sarcasm index.
-              Use under server moderation oversight.
+              liability for any output, sarcastic content, or misunderstandings
+              caused by Tars' sarcasm index. Use under server moderation
+              oversight.
             </p>
           </section>
 

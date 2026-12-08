@@ -38,11 +38,18 @@ export async function execute(interaction, client) {
           {
             type: 17,
             accent_color: 0xed4245,
-            components: [{ type: 10, content: "This command can only be used in a server!" }],
+            components: [
+              {
+                type: 10,
+                content: "This command can only be used in a server!",
+              },
+            ],
           },
         ],
       };
-      return interaction.editReply ? interaction.editReply(errorPayload) : interaction.reply(errorPayload);
+      return interaction.editReply
+        ? interaction.editReply(errorPayload)
+        : interaction.reply(errorPayload);
     }
 
     const { network, userMap } = await resolveActiveFamilyNetwork(
@@ -59,13 +66,26 @@ export async function execute(interaction, client) {
       userMap[targetUser.id] = targetUser;
     }
 
-    const directFamily = network[targetUser.id] || { partnerId: null, parentIds: [], stepParentIds: [], childrenIds: [] };
+    const directFamily = network[targetUser.id] || {
+      partnerId: null,
+      parentIds: [],
+      stepParentIds: [],
+      childrenIds: [],
+    };
     const siblings = await getAllSiblings(serverId, targetUser.id);
 
-    const partnerUser = directFamily.partnerId ? userMap[directFamily.partnerId] : null;
-    const parentsUsers = (directFamily.parentIds || []).map((id) => userMap[id]).filter(Boolean);
-    const stepParentsUsers = (directFamily.stepParentIds || []).map((id) => userMap[id]).filter(Boolean);
-    const childrenUsers = (directFamily.childrenIds || []).map((id) => userMap[id]).filter(Boolean);
+    const partnerUser = directFamily.partnerId
+      ? userMap[directFamily.partnerId]
+      : null;
+    const parentsUsers = (directFamily.parentIds || [])
+      .map((id) => userMap[id])
+      .filter(Boolean);
+    const stepParentsUsers = (directFamily.stepParentIds || [])
+      .map((id) => userMap[id])
+      .filter(Boolean);
+    const childrenUsers = (directFamily.childrenIds || [])
+      .map((id) => userMap[id])
+      .filter(Boolean);
     const siblingsUsers = siblings.map((id) => userMap[id]).filter(Boolean);
 
     const spouseText = partnerUser
@@ -73,31 +93,41 @@ export async function execute(interaction, client) {
       : "*None*";
 
     const parentLabel = parentsUsers.length === 1 ? "Parent" : "Parents";
-    const stepParentLabel = stepParentsUsers.length === 1 ? "Step-Parent" : "Step-Parents";
+    const stepParentLabel =
+      stepParentsUsers.length === 1 ? "Step-Parent" : "Step-Parents";
     const childLabel = childrenUsers.length === 1 ? "Child" : "Children";
     const siblingLabel = siblingsUsers.length === 1 ? "Sibling" : "Siblings";
 
-    const parentsText = parentsUsers.length > 0
-      ? parentsUsers.map((p) => `<@${p.id}>`).join(", ")
-      : "*None*";
+    const parentsText =
+      parentsUsers.length > 0
+        ? parentsUsers.map((p) => `<@${p.id}>`).join(", ")
+        : "*None*";
 
-    const stepParentsText = stepParentsUsers.length > 0
-      ? `\n> 🫂 **${stepParentLabel}:** ${stepParentsUsers.map((p) => `<@${p.id}>`).join(", ")}`
-      : "";
+    const stepParentsText =
+      stepParentsUsers.length > 0
+        ? `\n> 🫂 **${stepParentLabel}:** ${stepParentsUsers.map((p) => `<@${p.id}>`).join(", ")}`
+        : "";
 
-    const childrenText = childrenUsers.length > 0
-      ? childrenUsers.map((c) => `<@${c.id}>`).join(", ")
-      : "*None*";
+    const childrenText =
+      childrenUsers.length > 0
+        ? childrenUsers.map((c) => `<@${c.id}>`).join(", ")
+        : "*None*";
 
-    const siblingsText = siblingsUsers.length > 0
-      ? siblingsUsers.map((s) => `<@${s.id}>`).join(", ")
-      : "*None*";
+    const siblingsText =
+      siblingsUsers.length > 0
+        ? siblingsUsers.map((s) => `<@${s.id}>`).join(", ")
+        : "*None*";
 
     let targetMember = null;
     if (interaction.guild) {
-      targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+      targetMember = await interaction.guild.members
+        .fetch(targetUser.id)
+        .catch(() => null);
     }
-    const displayName = targetMember?.displayName || targetUser.displayName || targetUser.username;
+    const displayName =
+      targetMember?.displayName ||
+      targetUser.displayName ||
+      targetUser.username;
 
     const contentText =
       `### 🌳 Family: ${displayName}\n\n` +
@@ -105,7 +135,7 @@ export async function execute(interaction, client) {
       `> 👨‍👩‍👧 **${parentLabel}:** ${parentsText}${stepParentsText}\n` +
       `> 🧒 **${childLabel} (${childrenUsers.length}):** ${childrenText}\n` +
       `> 👥 **${siblingLabel} (${siblingsUsers.length}):** ${siblingsText}\n` +
-      `> 🌐 **Total Connected Family:** ${memberIds.length} members`
+      `> 🌐 **Total Connected Family:** ${memberIds.length} members`;
 
     const payload = {
       flags: 32768,
@@ -139,14 +169,21 @@ export async function execute(interaction, client) {
         {
           type: 17,
           accent_color: 0xed4245,
-          components: [{ type: 10, content: "Failed to load family information. Try again!" }],
+          components: [
+            {
+              type: 10,
+              content: "Failed to load family information. Try again!",
+            },
+          ],
         },
       ],
     };
     if (interaction.editReply) {
       await interaction.editReply(errPayload).catch(() => null);
     } else if (interaction.reply) {
-      await interaction.reply({ ...errPayload, flags: 32832 }).catch(() => null);
+      await interaction
+        .reply({ ...errPayload, flags: 32832 })
+        .catch(() => null);
     }
   }
 }

@@ -57,7 +57,11 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
   while (q.length > 0) {
     const curId = q.shift();
     const curGen = generations[curId];
-    const fam = network[curId] || { parentIds: [], childrenIds: [], partnerId: null };
+    const fam = network[curId] || {
+      parentIds: [],
+      childrenIds: [],
+      partnerId: null,
+    };
 
     if (fam.partnerId && generations[fam.partnerId] === undefined) {
       generations[fam.partnerId] = curGen;
@@ -110,7 +114,9 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
       if (Array.isArray(fam.parentIds) && fam.parentIds.length > 0) {
         const parentsInNet = fam.parentIds.filter((p) => memberIds.includes(p));
         if (parentsInNet.length > 0) {
-          const highestParentGen = Math.max(...parentsInNet.map((p) => generations[p] ?? 0));
+          const highestParentGen = Math.max(
+            ...parentsInNet.map((p) => generations[p] ?? 0),
+          );
           if (generations[mId] <= highestParentGen) {
             generations[mId] = highestParentGen + 1;
             if (fam.partnerId && memberIds.includes(fam.partnerId)) {
@@ -210,7 +216,9 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
   }
 
   for (const unit of allUnits) {
-    unit.nodeWidth = unit.isCouple ? avatarSize * 2 + coupleInnerGap : avatarSize;
+    unit.nodeWidth = unit.isCouple
+      ? avatarSize * 2 + coupleInnerGap
+      : avatarSize;
   }
 
   const rootUnits = allUnits.filter((u) => u.parents.length === 0);
@@ -286,7 +294,9 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
     unitsByGen[unit.gen].push(unit);
   }
 
-  const sortedGenKeys = Object.keys(unitsByGen).map(Number).sort((a, b) => a - b);
+  const sortedGenKeys = Object.keys(unitsByGen)
+    .map(Number)
+    .sort((a, b) => a - b);
 
   for (let pass = 0; pass < 5; pass++) {
     for (const g of sortedGenKeys) {
@@ -334,7 +344,9 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
   const totalGenerations = sortedGenKeys.length;
   const canvasHeight = Math.max(900, (totalGenerations - 1) * ySpacing + 380);
 
-  const startY = 170 + Math.max(0, (canvasHeight - 260 - (totalGenerations - 1) * ySpacing) / 2);
+  const startY =
+    170 +
+    Math.max(0, (canvasHeight - 260 - (totalGenerations - 1) * ySpacing) / 2);
   const xOffset = (canvasWidth - totalContentWidth) / 2 - minX;
 
   for (const unit of allUnits) {
@@ -361,7 +373,12 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
   const rootUserObj = userMap[rootUserId];
-  const rootName = rootUserObj?.displayName || rootUserObj?.nickname || rootUserObj?.user?.displayName || rootUserObj?.username || "User";
+  const rootName =
+    rootUserObj?.displayName ||
+    rootUserObj?.nickname ||
+    rootUserObj?.user?.displayName ||
+    rootUserObj?.username ||
+    "User";
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 32px sans-serif";
   ctx.fillText(`${rootName}'s family tree`, 60, 68);
@@ -399,7 +416,13 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
     }
   } catch (e) {}
 
-  function drawStraightLine(x1, y1, x2, y2, color = "rgba(255, 255, 255, 0.15)") {
+  function drawStraightLine(
+    x1,
+    y1,
+    x2,
+    y2,
+    color = "rgba(255, 255, 255, 0.15)",
+  ) {
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(x1, y1);
@@ -433,9 +456,21 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
       const leftP = p1.x < p2.x ? p1 : p2;
       const rightP = p1.x < p2.x ? p2 : p1;
 
-      drawStraightLine(leftP.x + avatarSize / 2, leftP.y, unit.x - 14, leftP.y, "rgba(255, 77, 136, 0.7)");
+      drawStraightLine(
+        leftP.x + avatarSize / 2,
+        leftP.y,
+        unit.x - 14,
+        leftP.y,
+        "rgba(255, 77, 136, 0.7)",
+      );
       drawHeart(unit.x, leftP.y, 1.25, "#ff4d88");
-      drawStraightLine(unit.x + 14, rightP.y, rightP.x - avatarSize / 2, rightP.y, "rgba(255, 77, 136, 0.7)");
+      drawStraightLine(
+        unit.x + 14,
+        rightP.y,
+        rightP.x - avatarSize / 2,
+        rightP.y,
+        "rgba(255, 77, 136, 0.7)",
+      );
     }
   }
 
@@ -443,7 +478,10 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
   for (const parentUnit of allUnits) {
     if (!parentUnit.children || parentUnit.children.length === 0) continue;
 
-    const branchKey = `${parentUnit.id}->${parentUnit.children.map((c) => c.id).sort().join(",")}`;
+    const branchKey = `${parentUnit.id}->${parentUnit.children
+      .map((c) => c.id)
+      .sort()
+      .join(",")}`;
     if (drawnBranches.has(branchKey)) continue;
     drawnBranches.add(branchKey);
 
@@ -457,7 +495,9 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
       if (c.isCouple) {
         const inLaws = c.members.filter((m) => {
           const fam = network[m] || {};
-          return (fam.parentIds || []).some((pid) => parentUnit.members.includes(pid));
+          return (fam.parentIds || []).some((pid) =>
+            parentUnit.members.includes(pid),
+          );
         });
         if (inLaws.length > 0 && positions[inLaws[0]]) {
           return positions[inLaws[0]].x;
@@ -477,10 +517,22 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
     const busLeft = Math.min(parentConnectX, minChildX);
     const busRight = Math.max(parentConnectX, maxChildX);
 
-    drawStraightLine(parentConnectX, parentConnectY, parentConnectX, midY, "rgba(255, 255, 255, 0.2)");
+    drawStraightLine(
+      parentConnectX,
+      parentConnectY,
+      parentConnectX,
+      midY,
+      "rgba(255, 255, 255, 0.2)",
+    );
 
     if (busRight > busLeft) {
-      drawStraightLine(busLeft, midY, busRight, midY, "rgba(255, 255, 255, 0.2)");
+      drawStraightLine(
+        busLeft,
+        midY,
+        busRight,
+        midY,
+        "rgba(255, 255, 255, 0.2)",
+      );
     }
 
     for (let i = 0; i < parentUnit.children.length; i++) {
@@ -510,12 +562,22 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
     let displayName = "Unknown user";
 
     if (user) {
-      displayName = user.displayName || user.nickname || user.user?.displayName || user.user?.username || user.username || "Unknown user";
+      displayName =
+        user.displayName ||
+        user.nickname ||
+        user.user?.displayName ||
+        user.user?.username ||
+        user.username ||
+        "Unknown user";
 
       try {
-        const avatarUrl = user.cachedAvatarUrl || ((typeof user.displayAvatarURL === "function")
-          ? user.displayAvatarURL({ extension: "png", size: 128 })
-          : (user.user ? user.user.displayAvatarURL({ extension: "png", size: 128 }) : null));
+        const avatarUrl =
+          user.cachedAvatarUrl ||
+          (typeof user.displayAvatarURL === "function"
+            ? user.displayAvatarURL({ extension: "png", size: 128 })
+            : user.user
+              ? user.user.displayAvatarURL({ extension: "png", size: 128 })
+              : null);
 
         if (user.cachedAvatarImg) {
           img = user.cachedAvatarImg;
@@ -591,8 +653,11 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
     const isDirectChild = directChildren.includes(mId);
     const isDirectParent = directParents.includes(mId);
     const isDirectStepParent = (rootFam.stepParentIds || []).includes(mId);
-    const isDirectSpouse = fam.partnerId === rootUserId || rootFam.partnerId === mId;
-    const isSibling = directParents.some((p) => (fam.parentIds || []).includes(p));
+    const isDirectSpouse =
+      fam.partnerId === rootUserId || rootFam.partnerId === mId;
+    const isSibling = directParents.some((p) =>
+      (fam.parentIds || []).includes(p),
+    );
     const isGrandParent = grandParentSet.has(mId);
     const isGrandChild = grandChildSet.has(mId);
 
@@ -659,7 +724,8 @@ async function renderFullFamilyCanvas(rootUserId, network, userMap) {
 
 export async function execute(interaction, client) {
   try {
-    const isSlash = interaction.isChatInputCommand?.() || interaction.isCommand?.();
+    const isSlash =
+      interaction.isChatInputCommand?.() || interaction.isCommand?.();
     if (isSlash && interaction.deferReply) {
       await interaction.deferReply().catch(() => null);
     }
@@ -679,11 +745,18 @@ export async function execute(interaction, client) {
           {
             type: 17,
             accent_color: 0xed4245,
-            components: [{ type: 10, content: "This command can only be used in a server!" }],
+            components: [
+              {
+                type: 10,
+                content: "This command can only be used in a server!",
+              },
+            ],
           },
         ],
       };
-      return interaction.editReply ? interaction.editReply(errorPayload) : interaction.reply(errorPayload);
+      return interaction.editReply
+        ? interaction.editReply(errorPayload)
+        : interaction.reply(errorPayload);
     }
 
     const { network, userMap } = await resolveActiveFamilyNetwork(
@@ -717,8 +790,14 @@ export async function execute(interaction, client) {
       }),
     );
 
-    const canvasBuffer = await renderFullFamilyCanvas(targetUser.id, network, userMap);
-    const attachment = new AttachmentBuilder(canvasBuffer, { name: "family-tree.png" });
+    const canvasBuffer = await renderFullFamilyCanvas(
+      targetUser.id,
+      network,
+      userMap,
+    );
+    const attachment = new AttachmentBuilder(canvasBuffer, {
+      name: "family-tree.png",
+    });
 
     const payload = {
       files: [attachment],
@@ -740,14 +819,18 @@ export async function execute(interaction, client) {
         {
           type: 17,
           accent_color: 0xed4245,
-          components: [{ type: 10, content: "Failed to render family tree. Try again!" }],
+          components: [
+            { type: 10, content: "Failed to render family tree. Try again!" },
+          ],
         },
       ],
     };
     if (interaction.editReply) {
       await interaction.editReply(errPayload).catch(() => null);
     } else if (interaction.reply) {
-      await interaction.reply({ ...errPayload, flags: 32832 }).catch(() => null);
+      await interaction
+        .reply({ ...errPayload, flags: 32832 })
+        .catch(() => null);
     }
   }
 }

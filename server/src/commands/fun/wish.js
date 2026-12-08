@@ -76,7 +76,9 @@ export async function execute(interaction, client, { buildAiReply }) {
         const customEmoji =
           EMOJI_IDS[cleanName] ||
           client.emojis?.cache?.get(cleanName) ||
-          client.emojis?.cache?.find((e) => e.name.toLowerCase() === cleanName.toLowerCase());
+          client.emojis?.cache?.find(
+            (e) => e.name.toLowerCase() === cleanName.toLowerCase(),
+          );
         const resolved = customEmoji || emoji;
         if (resolved) {
           const channel = interaction.channel;

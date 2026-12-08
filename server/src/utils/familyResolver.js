@@ -1,7 +1,16 @@
 import { RESTJSONErrorCodes } from "discord.js";
-import { getFullFamilyNetwork, removeUserFromFamily } from "../services/database.js";
+import {
+  getFullFamilyNetwork,
+  removeUserFromFamily,
+} from "../services/database.js";
 
-export async function resolveActiveFamilyNetwork(guild, client, serverId, targetUserId, forceFetch = false) {
+export async function resolveActiveFamilyNetwork(
+  guild,
+  client,
+  serverId,
+  targetUserId,
+  forceFetch = false,
+) {
   let network = await getFullFamilyNetwork(serverId, targetUserId);
   const memberIds = Object.keys(network);
   const userMap = {};
@@ -26,7 +35,10 @@ export async function resolveActiveFamilyNetwork(guild, client, serverId, target
             return;
           }
         } catch (err) {
-          if (err?.code === RESTJSONErrorCodes.UnknownMember || err?.code === 10007) {
+          if (
+            err?.code === RESTJSONErrorCodes.UnknownMember ||
+            err?.code === 10007
+          ) {
             staleIds.push(id);
             return;
           }
@@ -35,7 +47,9 @@ export async function resolveActiveFamilyNetwork(guild, client, serverId, target
 
       const fallbackUser =
         (!forceFetch ? client.users?.cache?.get(id) : null) ||
-        (await client.users.fetch(id, forceFetch ? { force: true } : undefined).catch(() => null));
+        (await client.users
+          .fetch(id, forceFetch ? { force: true } : undefined)
+          .catch(() => null));
       if (fallbackUser) {
         userMap[id] = fallbackUser;
       }

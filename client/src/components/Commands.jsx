@@ -107,7 +107,8 @@ export default function Commands() {
             Command <span className="text-gradient">Directory</span>
           </h2>
           <p className="text-ds-muted text-sm sm:text-base mt-3 font-sans">
-            Every tool in TARS&apos; arsenal, built for instant execution and maximum banter.
+            Every tool in TARS&apos; arsenal, built for instant execution and
+            maximum banter.
           </p>
         </div>
 

@@ -418,8 +418,7 @@ async function startPokemonGame(
         if (currentSkips >= 5) {
           return bInt
             .reply({
-              content:
-                `${EMOJIS.Warning} **Maximum skips reached!** You must guess this Pokémon or wait for the timer.`,
+              content: `${EMOJIS.Warning} **Maximum skips reached!** You must guess this Pokémon or wait for the timer.`,
               flags: 64,
             })
             .catch(() => null);

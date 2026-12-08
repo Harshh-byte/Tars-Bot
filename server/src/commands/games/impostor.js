@@ -536,7 +536,8 @@ async function runGameLoop(channel, players) {
               },
               {
                 type: 10,
-                content: "Special roles are taking their actions.\n-# Night ends in 25s...",
+                content:
+                  "Special roles are taking their actions.\n-# Night ends in 25s...",
               },
             ],
           },

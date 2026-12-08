@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { AttachmentBuilder } from "discord.js";
 import { EMBED_COLORS } from "../../utils/embeds.js";
 import { EMOJIS, EMOJI_IDS } from "../../utils/emojis.js";
 
@@ -14,10 +17,17 @@ export async function execute(interaction, client) {
     version: "4.0",
     framework: "discord.js",
   };
-  const botAvatar = client.user.displayAvatarURL({
-    extension: "png",
-    size: 512,
-  });
+  const iconCandidates = [path.resolve(process.cwd(), "../assets/Icon.png")];
+  const iconPath = iconCandidates.find((p) => fs.existsSync(p));
+  const files = iconPath
+    ? [new AttachmentBuilder(iconPath, { name: "Icon.png" })]
+    : [];
+  const iconUrl = iconPath
+    ? "attachment://Icon.png"
+    : client.user.displayAvatarURL({
+        extension: "png",
+        size: 512,
+      });
 
   let totalSeconds = Math.floor(client.uptime / 1000);
   const days = Math.floor(totalSeconds / 86400);
@@ -50,7 +60,7 @@ export async function execute(interaction, client) {
     accessory: {
       type: 11,
       media: {
-        url: botAvatar,
+        url: iconUrl,
       },
     },
   };
@@ -91,6 +101,7 @@ export async function execute(interaction, client) {
 
   const payload = {
     flags: 32768,
+    files,
     components: [
       {
         type: 17,

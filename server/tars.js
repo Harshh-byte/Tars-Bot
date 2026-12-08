@@ -217,7 +217,8 @@ async function generateContentJson(
             },
             stickerName: {
               type: "STRING",
-              description: "Exact sticker name from AVAILABLE STICKERS if one fits, otherwise empty.",
+              description:
+                "Exact sticker name from AVAILABLE STICKERS if one fits, otherwise empty.",
             },
           },
           required: ["text", "reactions", "gifSearchQuery", "stickerName"],
@@ -369,14 +370,12 @@ export async function buildAiReply({
       const sampledEmojis = globalCustomEmojis
         .sort(() => 0.5 - Math.random())
         .slice(0, 40);
-      emojisContext =
-        `\n### EMOJI INSTRUCTIONS:\n` +
-        `- You can freely use standard Unicode emojis (💀, 😭, 🤡, 🗿, 🔥, 🧢, 💅, 🤏, 🫠, 🫡, 👀, etc.).\n` +
-        `- You can ALSO use any of these custom server emojis by writing their code (e.g. :emoji_name:):\n` +
-        sampledEmojis
-          .map((e) => `- Name: "${e.name}", Code: ":${e.name}:"${e.animated ? " (animated)" : ""}`)
-          .join("\n") +
-        `\n- Put custom or standard emojis in your "text" or "reactions" array to match your witty, unhinged persona!`;
+      emojisContext = sampledEmojis
+        .map(
+          (e) =>
+            `- Name: "${e.name}", Code: ":${e.name}:"${e.animated ? " (animated)" : ""}`,
+        )
+        .join("\n");
     }
   } catch (e) {
     logger.warn("Could not aggregate global client emojis:", e);
@@ -397,10 +396,7 @@ export async function buildAiReply({
       const sampledStickers = usableStickers
         .sort(() => 0.5 - Math.random())
         .slice(0, 30);
-      stickersContext =
-        `\n### AVAILABLE STICKERS (ACROSS ALL SERVERS):\n` +
-        sampledStickers.map((s) => `- "${s.name}"`).join("\n") +
-        `\n- If one of these stickers fits your roast or mood, output its exact name in "stickerName" (otherwise leave it empty "").`;
+      stickersContext = sampledStickers.map((s) => `- "${s.name}"`).join("\n");
     }
   } catch (e) {}
 
@@ -440,23 +436,11 @@ Rules for ASK mode:
     replyObj = await generateContentJson(
       messagesPayload,
       systemPrompt,
-      mode === "roast" ? 1.25 : 1.0,
+      mode === "roast" ? 1.4 : 1.0,
     );
   }
 
   replyObj.text = cleanReplyText(replyObj.text);
-
-  if (mode === "roast" && isSoftRoastReply(replyObj.text)) {
-    replyObj = await generateContentJson(
-      convo.messages.map((m) => ({
-        role: "user",
-        parts: [{ text: sanitizeEmojiTags(m.content) }],
-      })),
-      `${systemPrompt}\n\n### OVERRIDE: Previous draft weak. Recalibrate for max destruction.`,
-      1.4,
-    );
-    replyObj.text = cleanReplyText(replyObj.text);
-  }
 
   replyObj.text = replaceEmojiNamesWithTags(replyObj.text, guild);
   replyObj.text = validateEmojiTags(replyObj.text);
@@ -471,7 +455,8 @@ Rules for ASK mode:
     const cleanStickerQuery = replyObj.stickerName.trim().toLowerCase();
     for (const g of client.guilds.cache.values()) {
       const s = g.stickers?.cache?.find(
-        (st) => st.available !== false && st.name.toLowerCase() === cleanStickerQuery,
+        (st) =>
+          st.available !== false && st.name.toLowerCase() === cleanStickerQuery,
       );
       if (s) {
         stickerId = s.id;
@@ -494,7 +479,12 @@ Rules for ASK mode:
     }
   }
 
-  return { text: replyObj.text, reactions: replyObj.reactions, gifUrl, stickerId };
+  return {
+    text: replyObj.text,
+    reactions: replyObj.reactions,
+    gifUrl,
+    stickerId,
+  };
 }
 
 const STATUS_POOL = ["online", "idle", "dnd"];
@@ -511,7 +501,7 @@ const ACTIVITY_POOL = [
   { name: "Chess with CASE", type: ActivityType.Playing },
   { name: "Quantum Roulette", type: ActivityType.Playing },
   { name: "with a TemPad", type: ActivityType.Playing },
-{ name: "with Miss Minutes", type: ActivityType.Playing },
+  { name: "with Miss Minutes", type: ActivityType.Playing },
   { name: "with Schrödinger's Cat", type: ActivityType.Playing },
 
   { name: "Voyager Golden Record", type: ActivityType.Listening },

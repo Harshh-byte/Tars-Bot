@@ -105,7 +105,9 @@ async function sendAndFetchReply(interaction, payload) {
   if (interaction.replied || interaction.deferred) {
     return await interaction.followUp(payload).catch(() => null);
   }
-  const res = await interaction.reply({ ...payload, withResponse: true }).catch(() => null);
+  const res = await interaction
+    .reply({ ...payload, withResponse: true })
+    .catch(() => null);
   return res?.resource?.message || res;
 }
 
@@ -150,7 +152,9 @@ async function fetchScrambleWord(category = "general", difficulty = null) {
       const pool =
         commonWords.length > 0
           ? commonWords
-          : words.map((w) => w.word.toUpperCase()).filter((w) => lenRegex.test(w));
+          : words
+              .map((w) => w.word.toUpperCase())
+              .filter((w) => lenRegex.test(w));
 
       if (pool.length > 0) {
         const selected = pool[Math.floor(Math.random() * pool.length)];
@@ -192,8 +196,7 @@ export async function execute(interaction) {
 
     if (activeGamesMap.has(channel.id)) {
       return interaction.reply({
-        content:
-          `${EMOJIS.Timer} A game is already active in this channel!`,
+        content: `${EMOJIS.Timer} A game is already active in this channel!`,
         flags: 64,
       });
     }
@@ -429,7 +432,9 @@ export async function execute(interaction) {
         const guildId = m.guild?.id || interaction.guild?.id;
         const winnerId = m.author.id;
         const basePoints = getBasePoints(difficulty, originalWord.length);
-        const pointsGained = hintGiven ? Math.max(5, basePoints - 5) : basePoints;
+        const pointsGained = hintGiven
+          ? Math.max(5, basePoints - 5)
+          : basePoints;
 
         const userKey = `${channel.id}_${winnerId}`;
         const currentSessionScore =

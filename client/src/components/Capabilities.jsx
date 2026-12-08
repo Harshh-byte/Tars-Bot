@@ -123,7 +123,8 @@ export default function Capabilities() {
             </span>
           </h2>
           <p className="text-ds-muted text-base sm:text-lg max-w-xl mx-auto font-sans leading-relaxed">
-            Engineered with raw computational superiority, sharp comedic timing, and zero tolerance for small talk.
+            Engineered with raw computational superiority, sharp comedic timing,
+            and zero tolerance for small talk.
           </p>
         </div>
 

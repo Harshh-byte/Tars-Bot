@@ -20,12 +20,7 @@ export const data = {
   ],
 };
 
-const PHRASES = [
-  "There, there!",
-  "Pat pat!",
-  "So soft!",
-  "Gentle headpats!",
-];
+const PHRASES = ["There, there!", "Pat pat!", "So soft!", "Gentle headpats!"];
 
 const BACK_PHRASES = [
   "Gave headpats right back!",
@@ -48,7 +43,12 @@ function getShortDisplayName(user, member) {
   return name.trim().split(/\s+/)[0];
 }
 
-function buildCard(content, gifUrl, buttons = [], accentColor = EMBED_COLORS.LIGHT_BLUE) {
+function buildCard(
+  content,
+  gifUrl,
+  buttons = [],
+  accentColor = EMBED_COLORS.LIGHT_BLUE,
+) {
   const containerComponents = [
     {
       type: 10,
@@ -121,7 +121,12 @@ export async function execute(interaction, client) {
     }
 
     if (!target) {
-      const payload = buildCard("Patting thin air? Mention someone.", null, [], EMBED_COLORS.WARNING);
+      const payload = buildCard(
+        "Patting thin air? Mention someone.",
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply({ ...payload, flags: 32832 });
     }
 
@@ -133,7 +138,12 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(randomRoast, null, [], EMBED_COLORS.WARNING);
+      const selfPayload = buildCard(
+        randomRoast,
+        null,
+        [],
+        EMBED_COLORS.WARNING,
+      );
       return interaction.reply(selfPayload);
     }
 
@@ -175,7 +185,12 @@ export async function execute(interaction, client) {
     ];
 
     const content = `**${senderShortName}** patted **${targetShortName}**! ${phrase}`;
-    const initialPayload = buildCard(content, gifUrl, buttons, EMBED_COLORS.LIGHT_BLUE);
+    const initialPayload = buildCard(
+      content,
+      gifUrl,
+      buttons,
+      EMBED_COLORS.LIGHT_BLUE,
+    );
 
     const response = await sendAndFetchReply(interaction, initialPayload);
 
@@ -211,7 +226,12 @@ export async function execute(interaction, client) {
       }
 
       const replyContent = `**${patterShortName}** patted **${senderShortName}** back! ${backPhrase}`;
-      const replyPayload = buildCard(replyContent, newGif, [], EMBED_COLORS.LIGHT_BLUE);
+      const replyPayload = buildCard(
+        replyContent,
+        newGif,
+        [],
+        EMBED_COLORS.LIGHT_BLUE,
+      );
 
       await i.followUp(replyPayload);
     });

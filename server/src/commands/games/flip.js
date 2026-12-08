@@ -1,4 +1,3 @@
-import { EmbedBuilder } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 
@@ -45,15 +44,24 @@ export async function execute(interaction, client, { buildAiReply } = {}) {
 
     const userMention = `<@${interaction.user.id}>`;
 
-    const embed = new EmbedBuilder()
-      .setDescription(
-        `${userMention} flipped a coin...\n\n` +
-          `🪙 Result: **${result}**\n\n` +
-          `*TARS: ${aiCommentary}*`,
-      )
-      .setColor(Math.floor(Math.random() * 16777215));
-
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: Math.floor(Math.random() * 16777215),
+          components: [
+            {
+              type: 10,
+              content:
+                `${userMention} flipped a coin...\n\n` +
+                `🪙 Result: **${result}**\n\n` +
+                `*TARS: ${aiCommentary}*`,
+            },
+          ],
+        },
+      ],
+    });
   } catch (err) {
     logger.error("Error in Coin Flip command execution:", err);
     Sentry.captureException(err);

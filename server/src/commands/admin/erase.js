@@ -7,13 +7,7 @@ import {
   ComponentType,
 } from "discord.js";
 import { deleteUserData, deleteServerData } from "../../services/database.js";
-import {
-  successEmbed,
-  warningEmbed,
-  errorEmbed,
-  accessDeniedEmbed,
-  EMBED_COLORS,
-} from "../../utils/embeds.js";
+import { EMBED_COLORS } from "../../utils/embeds.js";
 import { EMOJIS, EMOJI_IDS } from "../../utils/emojis.js";
 import logger from "../../utils/logger.js";
 
@@ -54,11 +48,22 @@ async function sendResponse(interaction, payload) {
 export async function execute(interaction, client) {
   if (interaction.user.id !== process.env.OWNER_ID) {
     const accessDeniedPayload = {
-      embeds: [accessDeniedEmbed()],
-      flags: MessageFlags.Ephemeral,
+      flags: 32832,
+      components: [
+        {
+          type: 17,
+          accent_color: EMBED_COLORS.ERROR,
+          components: [
+            {
+              type: 10,
+              content: `${EMOJIS.Failed} You do not have permission to use this command.`,
+            },
+          ],
+        },
+      ],
     };
 
-    return sendResponse(interaction, accessDeniedPayload, accessDeniedPayload);
+    return sendResponse(interaction, accessDeniedPayload);
   }
 
   let subcommand = null;

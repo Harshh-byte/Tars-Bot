@@ -1,5 +1,5 @@
 import { MessageFlags, PermissionFlagsBits } from "discord.js";
-import { accessDeniedEmbed } from "../../utils/embeds.js";
+import { EMBED_COLORS } from "../../utils/embeds.js";
 import { EMOJIS } from "../../utils/emojis.js";
 import fs from "fs";
 
@@ -25,8 +25,19 @@ export const data = {
 export async function execute(interaction, client) {
   if (interaction.user.id !== process.env.OWNER_ID) {
     return interaction.reply({
-      embeds: [accessDeniedEmbed()],
-      flags: MessageFlags.Ephemeral,
+      flags: 32832,
+      components: [
+        {
+          type: 17,
+          accent_color: EMBED_COLORS.ERROR,
+          components: [
+            {
+              type: 10,
+              content: `${EMOJIS.Failed} You do not have permission to use this command.`,
+            },
+          ],
+        },
+      ],
     });
   }
 
@@ -43,8 +54,7 @@ export async function execute(interaction, client) {
             components: [
               {
                 type: 10,
-                content:
-                  `### ${EMOJIS.Maintenance} Maintenance Started`,
+                content: `### ${EMOJIS.Maintenance} Maintenance Started`,
               },
               {
                 type: 14,
@@ -84,8 +94,7 @@ export async function execute(interaction, client) {
       );
 
       return interaction.reply({
-        content:
-          `${EMOJIS.Maintenance} **TARS is now under maintenance mode.**`,
+        content: `${EMOJIS.Maintenance} **TARS is now under maintenance mode.**`,
         flags: MessageFlags.Ephemeral,
       });
     } catch (err) {
@@ -129,8 +138,7 @@ export async function execute(interaction, client) {
             components: [
               {
                 type: 10,
-                content:
-                  `### ${EMOJIS.Complete} Maintenance Completed`,
+                content: `### ${EMOJIS.Complete} Maintenance Completed`,
               },
               {
                 type: 14,
@@ -166,8 +174,7 @@ export async function execute(interaction, client) {
       }
 
       return interaction.reply({
-        content:
-          `${EMOJIS.Complete} **TARS maintenance mode completed!**`,
+        content: `${EMOJIS.Complete} **TARS maintenance mode completed!**`,
         flags: MessageFlags.Ephemeral,
       });
     } catch (err) {

@@ -1,7 +1,12 @@
 import { ComponentType } from "discord.js";
 import logger from "../../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { getUserFamily, adoptChild, getAllSiblings, getFullFamilyNetwork } from "../../../services/database.js";
+import {
+  getUserFamily,
+  adoptChild,
+  getAllSiblings,
+  getFullFamilyNetwork,
+} from "../../../services/database.js";
 import { EMOJI_IDS } from "../../../utils/emojis.js";
 
 export const aliases = [];
@@ -144,10 +149,7 @@ export async function execute(interaction, client) {
     const targetFam = await getUserFamily(serverId, targetUser.id);
 
     if (authorFam.partnerId === targetUser.id) {
-      const payload = buildCard(
-        "You cannot adopt your own spouse!",
-        0xed4245,
-      );
+      const payload = buildCard("You cannot adopt your own spouse!", 0xed4245);
       return interaction.reply
         ? interaction.reply(payload)
         : interaction.message?.reply(payload);
@@ -244,7 +246,9 @@ export async function execute(interaction, client) {
     collector.on("collect", async (btnInt) => {
       if (btnInt.user.id !== targetUser.id) {
         const roast =
-          unauthorizedRoasts[Math.floor(Math.random() * unauthorizedRoasts.length)];
+          unauthorizedRoasts[
+            Math.floor(Math.random() * unauthorizedRoasts.length)
+          ];
         return btnInt.reply({
           content: roast,
           flags: 64,

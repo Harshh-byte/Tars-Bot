@@ -100,9 +100,7 @@ function buildRemindersListPayload(
       components: [
         {
           type: 10,
-          content:
-            `**${taskText}**\n` +
-            `Due: <t:${unixSeconds}:R>\n`
+          content: `**${taskText}**\n` + `Due: <t:${unixSeconds}:R>\n`,
         },
       ],
       accessory: {
@@ -276,7 +274,8 @@ export async function execute(interaction, client) {
         ...initialPayload,
         withResponse: true,
       });
-      mainMessage = response.resource?.message || (await interaction.fetchReply());
+      mainMessage =
+        response.resource?.message || (await interaction.fetchReply());
     }
 
     const collector = mainMessage.createMessageComponentCollector({

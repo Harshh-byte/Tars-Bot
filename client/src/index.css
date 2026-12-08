@@ -267,9 +267,15 @@ body {
     0 0 26px rgba(88, 101, 242, 0.28);
 }
 
-.tars-dot:nth-child(1) { left: 0; }
-.tars-dot:nth-child(2) { left: 16px; }
-.tars-dot:nth-child(3) { left: 32px; }
+.tars-dot:nth-child(1) {
+  left: 0;
+}
+.tars-dot:nth-child(2) {
+  left: 16px;
+}
+.tars-dot:nth-child(3) {
+  left: 32px;
+}
 
 .cursor-icon {
   color: #5865f2;
