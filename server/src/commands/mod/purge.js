@@ -194,7 +194,7 @@ export async function execute(interaction, client) {
     for (const arg of args) {
       const parsedNum = parseInt(arg, 10);
       if (!isNaN(parsedNum) && parsedNum > 0) {
-        count = Math.min(parsedNum, 100);
+        count = Math.min(parsedNum, 1000);
       } else if (["bot", "bots"].includes(arg.toLowerCase())) {
         filterType = "bot";
       } else if (["user", "users"].includes(arg.toLowerCase())) {

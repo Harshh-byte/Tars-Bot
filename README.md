@@ -34,10 +34,10 @@ A sharp-witted, modern Discord bot built with **Discord.js v14**, **Node.js**, *
 
 ## 🛠️ Tech Stack
 
-- **Backend:** Node.js, Discord.js v14, Express.js
-- **AI Model:** Google Gemini AI (`gemini-3.1-flash-lite`, `gemini-3.8-flash`)
-- **Database & Logs:** Firebase Admin SDK (Firestore), Winston, Sentry
-- **Frontend Dashboard:** React 18, Vite, Tailwind CSS
+- **Backend:** Node.js, Discord.js v14, Express.js v5, `@napi-rs/canvas`
+- **AI Model:** Google Gemini AI (`@google/genai`)
+- **Database & Logs:** Firebase Admin SDK (Firestore), Winston, Sentry, `node-cron`
+- **Frontend Dashboard:** React 19, Vite 8, Tailwind CSS v4, Framer Motion, GSAP, Lenis, React Router 7
 
 ---
 
