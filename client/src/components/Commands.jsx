@@ -35,7 +35,6 @@ export default function Commands() {
     if (prefersReducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Reveal header + tabs
       gsap.fromTo(
         ".commands-header",
         { y: 35, opacity: 0 },
@@ -73,7 +72,6 @@ export default function Commands() {
     return () => ctx.revert();
   }, []);
 
-  // Animate cards on category change or initial appearance
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",

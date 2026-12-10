@@ -373,11 +373,14 @@ async function buildLbPayload(guild, category, page = 1, userId = null) {
   }
 
   const containerComponents = [
-    {
-      type: 10,
-      content:
-        `### 🏆 ${categoryName} Leaderboard\n${userRankText ? `-# ${userRankText}` : ""}`.trim(),
-    },
+    ...(userRankText
+      ? [
+          {
+            type: 10,
+            content: `-# ${userRankText}`,
+          },
+        ]
+      : []),
     {
       type: 12,
       items: [

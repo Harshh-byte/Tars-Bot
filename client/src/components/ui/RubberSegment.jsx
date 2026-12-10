@@ -137,7 +137,6 @@ export default function RubberSegment({
     if (typeof document !== "undefined" && document.fonts)
       document.fonts.ready.then(measure);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listKey, size, inset, equalSlots]);
 
   useEffect(() => {

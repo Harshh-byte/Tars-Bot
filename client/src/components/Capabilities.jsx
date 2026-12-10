@@ -68,7 +68,6 @@ export default function Capabilities() {
     if (prefersReducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Header animation
       gsap.fromTo(
         ".capabilities-header",
         { y: 35, opacity: 0 },
@@ -85,7 +84,6 @@ export default function Capabilities() {
         },
       );
 
-      // Cards staggered reveal
       gsap.fromTo(
         ".bento-card-animate",
         { y: 55, opacity: 0, scale: 0.97 },

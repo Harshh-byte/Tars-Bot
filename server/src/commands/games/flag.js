@@ -457,7 +457,7 @@ async function startFlagGame(
       extension: "png",
       size: 256,
     });
-    const flagUrl = `https://flagcdn.com/w320/${targetCountry.code}.png`;
+    const flagUrl = `https://flagcdn.com/w1280/${targetCountry.code}.png`;
 
     const diffBadge = targetCountry.difficulty;
 
@@ -590,7 +590,6 @@ async function startFlagGame(
           (idx) => !revealedIndices.has(idx),
         );
         if (unrevealed.length > 0) {
-          // Reveal 1 to 2 random unrevealed letters
           const revealAmount = Math.min(
             unrevealed.length,
             Math.ceil(unrevealed.length * 0.4),

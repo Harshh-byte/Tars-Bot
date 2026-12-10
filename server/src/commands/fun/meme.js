@@ -36,7 +36,6 @@ export async function execute(interaction, client) {
   try {
     await interaction.deferReply();
 
-    // Only honor category choices from slash commands; prefix (.meme) always picks randomly
     const isSlashCommand =
       typeof interaction.isCommand === "function" && interaction.isCommand();
     const selectedType = isSlashCommand
@@ -75,14 +74,11 @@ export async function execute(interaction, client) {
       });
     }
 
-    // Sort descending by upvotes so high quality memes come first
     validMemes.sort((a, b) => (b.ups || 0) - (a.ups || 0));
 
-    // Filter for quality: prefer posts with at least 150 upvotes
     const qualityMemes = validMemes.filter((m) => (m.ups || 0) >= 150);
     const candidatePool = qualityMemes.length >= 3 ? qualityMemes : validMemes;
 
-    // Pick randomly from the top upvoted memes to ensure quality and humor
     const topTierPool = candidatePool.slice(
       0,
       Math.min(5, candidatePool.length),
@@ -90,10 +86,9 @@ export async function execute(interaction, client) {
     const data = topTierPool[Math.floor(Math.random() * topTierPool.length)];
 
     const randomColor = Math.floor(Math.random() * 16777215);
+    const rawTitle = data.title.replace(/[\[\]]/g, "");
     const title =
-      data.title.length > 256
-        ? data.title.substring(0, 253) + "..."
-        : data.title;
+      rawTitle.length > 256 ? rawTitle.substring(0, 253) + "..." : rawTitle;
     const footerText = `-# ${EMOJIS.Like} ${formatUpvotes(data.ups)} ${data.ups === 1 ? "upvote" : "upvotes"} • r/${data.subreddit}`;
 
     await interaction.editReply({

@@ -466,7 +466,6 @@ Rules for ASK mode:
   }
 
   let gifUrl = null;
-  // Anti-clutter: Never send both a GIF and a Sticker in the same message
   if (!stickerId) {
     const isExplicitGifRequest = /gif|image|pic|photo|meme/i.test(inputText);
     const allowGif = isExplicitGifRequest || Math.random() < 0.5;

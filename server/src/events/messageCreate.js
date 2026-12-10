@@ -342,7 +342,7 @@ export async function execute(message, client, { buildAiReply }) {
       messagePayload.stickers
     ) {
       messagePayload.allowedMentions = { parse: [], repliedUser: false };
-      const sentChatMsg = await message.reply(messagePayload);
+      const sentChatMsg = await message.reply(messagePayload).catch(() => null);
       if (sentChatMsg?.id) {
         if (!client.chatMessageIds) client.chatMessageIds = new Set();
         client.chatMessageIds.add(sentChatMsg.id);
