@@ -174,7 +174,6 @@ const modulesCatalog = {
     description: "Server tools and utilities.",
     commands: [
       { name: "About", cmd: "about", desc: "View bot info." },
-      { name: "Ask", cmd: "ask", desc: "Ask Tars anything." },
       {
         name: "AutoMeme",
         cmd: "automeme",
