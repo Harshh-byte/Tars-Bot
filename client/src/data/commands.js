@@ -273,6 +273,22 @@ export const commands = [
     badgeColor: "text-ds-blurple bg-ds-blurple/10",
   },
   {
+    trigger: "/kick",
+    category: "actions",
+    title: "Kick",
+    description: "Kick someone.",
+    badge: "Actions",
+    badgeColor: "text-ds-blurple bg-ds-blurple/10",
+  },
+  {
+    trigger: "/kill",
+    category: "actions",
+    title: "Kill",
+    description: "Kill someone.",
+    badge: "Actions",
+    badgeColor: "text-ds-blurple bg-ds-blurple/10",
+  },
+  {
     trigger: "/kiss",
     category: "actions",
     title: "Kiss",

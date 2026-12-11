@@ -159,6 +159,8 @@ const modulesCatalog = {
       { name: "Bite", cmd: "bite", desc: "Bite someone." },
       { name: "Bonk", cmd: "bonk", desc: "Bonk someone." },
       { name: "Hug", cmd: "hug", desc: "Hug someone." },
+      { name: "Kick", cmd: "kick", desc: "Kick someone." },
+      { name: "Kill", cmd: "kill", desc: "Kill someone." },
       { name: "Kiss", cmd: "kiss", desc: "Kiss someone." },
       { name: "Lick", cmd: "lick", desc: "Lick someone." },
       { name: "Pat", cmd: "pat", desc: "Pat someone." },
