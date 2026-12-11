@@ -145,7 +145,7 @@ async function fetchRandomPokemon(gen = "all", channelId = "default") {
   };
 }
 
-export const aliases = ["poke"];
+export const aliases = ["pk"];
 
 export const data = {
   name: "pokemon",
