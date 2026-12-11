@@ -1,4 +1,3 @@
-import { ComponentType } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../utils/embeds.js";
@@ -21,13 +20,6 @@ export const data = {
 };
 
 const PHRASES = ["Hey! Look over here!", "Poke poke!", "Notice me!", "Boop!"];
-
-const BACK_PHRASES = [
-  "Poked right back!",
-  "Returned the boop!",
-  "Double poke combo!",
-  "Gotcha back!",
-];
 
 function getRandomItem(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -93,14 +85,6 @@ function buildCard(
   };
 }
 
-async function sendAndFetchReply(interaction, payload) {
-  if (interaction.replied || interaction.deferred) {
-    return await interaction.followUp(payload);
-  }
-  const response = await interaction.reply({ ...payload, withResponse: true });
-  return response.resource?.message || response;
-}
-
 export async function execute(interaction, client) {
   try {
     const sender = interaction.user;
@@ -123,7 +107,6 @@ export async function execute(interaction, client) {
       const payload = buildCard(
         "Poking the air? Mention someone to poke.",
         null,
-        [],
         EMBED_COLORS.WARNING,
       );
       return interaction.reply({ ...payload, flags: 32832 });
@@ -137,12 +120,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(
-        randomRoast,
-        null,
-        [],
-        EMBED_COLORS.WARNING,
-      );
+      const selfPayload = buildCard(randomRoast, null, EMBED_COLORS.WARNING);
       return interaction.reply(selfPayload);
     }
 
@@ -154,7 +132,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         tarsRoasts[Math.floor(Math.random() * tarsRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     } else if (target.bot) {
       const botRoasts = [
@@ -164,7 +142,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         botRoasts[Math.floor(Math.random() * botRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     }
 
@@ -174,66 +152,13 @@ export async function execute(interaction, client) {
     const phrase = getRandomItem(PHRASES);
     const gifUrl = await fetchAnimeGif("poke");
 
-    const buttons = [
-      {
-        type: 2,
-        custom_id: `poke_back_${target.id}`,
-        label: "Poke Back 👉🏻",
-        style: 2,
-      },
-    ];
-
     const content = `**${senderShortName}** poked **${targetShortName}**! ${phrase}`;
-    const initialPayload = buildCard(
-      content,
-      gifUrl,
-      buttons,
-      EMBED_COLORS.ORANGE,
-    );
+    const payload = buildCard(content, gifUrl, EMBED_COLORS.ORANGE);
 
-    const response = await sendAndFetchReply(interaction, initialPayload);
-
-    if (
-      !response ||
-      typeof response.createMessageComponentCollector !== "function"
-    )
-      return;
-
-    const collector = response.createMessageComponentCollector({
-      componentType: ComponentType.Button,
-      time: 86400000,
-    });
-
-    collector.on("collect", async (i) => {
-      if (i.user.id !== target.id) {
-        return i.reply({
-          content: `Hands off! You're not in this poke session.`,
-          flags: 64,
-        });
-      }
-
-      await i.deferUpdate();
-
-      const pokerUser = i.user;
-      const pokerMember = i.member;
-      const pokerShortName = getShortDisplayName(pokerUser, pokerMember);
-      const backPhrase = getRandomItem(BACK_PHRASES);
-
-      let newGif = await fetchAnimeGif("poke");
-      if (newGif && newGif === gifUrl) {
-        newGif = (await fetchAnimeGif("poke")) || newGif;
-      }
-
-      const replyContent = `**${pokerShortName}** poked **${senderShortName}** back! ${backPhrase}`;
-      const replyPayload = buildCard(
-        replyContent,
-        newGif,
-        [],
-        EMBED_COLORS.ORANGE,
-      );
-
-      await i.followUp(replyPayload);
-    });
+    if (interaction.replied || interaction.deferred) {
+      return await interaction.followUp(payload);
+    }
+    return await interaction.reply(payload);
   } catch (err) {
     logger.error("Error in Poke command handler:", err);
     Sentry.captureException(err);

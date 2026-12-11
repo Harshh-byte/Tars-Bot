@@ -1,4 +1,3 @@
-import { ComponentType } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../utils/embeds.js";
@@ -19,13 +18,6 @@ export const data = {
 };
 
 const PHRASES = ["So warm!", "So sweet!", "Need this!", "A tight embrace!"];
-
-const BACK_PHRASES = [
-  "Couldn't resist hugging back!",
-  "Warm cuddles returned!",
-  "Much needed embrace!",
-  "Double the warmth!",
-];
 
 function getRandomItem(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -91,14 +83,6 @@ function buildCard(
   };
 }
 
-async function sendAndFetchReply(interaction, payload) {
-  if (interaction.replied || interaction.deferred) {
-    return await interaction.followUp(payload);
-  }
-  const response = await interaction.reply({ ...payload, withResponse: true });
-  return response.resource?.message || response;
-}
-
 export async function execute(interaction, client) {
   try {
     const sender = interaction.user;
@@ -136,12 +120,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(
-        randomRoast,
-        null,
-        [],
-        EMBED_COLORS.WARNING,
-      );
+      const selfPayload = buildCard(randomRoast, null, EMBED_COLORS.WARNING);
       return interaction.reply(selfPayload);
     }
 
@@ -153,7 +132,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         tarsRoasts[Math.floor(Math.random() * tarsRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     } else if (target.bot) {
       const botRoasts = [
@@ -163,7 +142,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         botRoasts[Math.floor(Math.random() * botRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     }
 
@@ -173,66 +152,13 @@ export async function execute(interaction, client) {
     const phrase = getRandomItem(PHRASES);
     const gifUrl = await fetchAnimeGif("hug");
 
-    const buttons = [
-      {
-        type: 2,
-        custom_id: `hug_back_${target.id}`,
-        label: "Hug Back 🫂",
-        style: 2,
-      },
-    ];
-
     const content = `**${senderShortName}** hugs **${targetShortName}**!! ${phrase}`;
-    const initialPayload = buildCard(
-      content,
-      gifUrl,
-      buttons,
-      EMBED_COLORS.PINK,
-    );
+    const payload = buildCard(content, gifUrl, EMBED_COLORS.PINK);
 
-    const response = await sendAndFetchReply(interaction, initialPayload);
-
-    if (
-      !response ||
-      typeof response.createMessageComponentCollector !== "function"
-    )
-      return;
-
-    const collector = response.createMessageComponentCollector({
-      componentType: ComponentType.Button,
-      time: 86400000,
-    });
-
-    collector.on("collect", async (i) => {
-      if (i.user.id !== target.id) {
-        return i.reply({
-          content: `Woah there, third wheel! Mind your own business.`,
-          flags: 64,
-        });
-      }
-
-      await i.deferUpdate();
-
-      const huggerUser = i.user;
-      const huggerMember = i.member;
-      const huggerShortName = getShortDisplayName(huggerUser, huggerMember);
-      const backPhrase = getRandomItem(BACK_PHRASES);
-
-      let newGif = await fetchAnimeGif("hug");
-      if (newGif && newGif === gifUrl) {
-        newGif = (await fetchAnimeGif("hug")) || newGif;
-      }
-
-      const replyContent = `**${huggerShortName}** hugs **${senderShortName}** back!! ${backPhrase}`;
-      const replyPayload = buildCard(
-        replyContent,
-        newGif,
-        [],
-        EMBED_COLORS.PINK,
-      );
-
-      await i.followUp(replyPayload);
-    });
+    if (interaction.replied || interaction.deferred) {
+      return await interaction.followUp(payload);
+    }
+    return await interaction.reply(payload);
   } catch (err) {
     logger.error("Error in Hug command handler:", err);
     Sentry.captureException(err);

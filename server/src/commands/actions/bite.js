@@ -1,4 +1,3 @@
-import { ComponentType } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../utils/embeds.js";
@@ -25,13 +24,6 @@ const PHRASES = [
   "Nom nom nom!",
   "That looked sharp!",
   "Ouch!! Teeth marks left!",
-];
-
-const BACK_PHRASES = [
-  "Bit right back with vengeance!",
-  "A bite for a bite!",
-  "Two can play the biting game!",
-  "Chomped down in response!",
 ];
 
 function getRandomItem(arr) {
@@ -98,14 +90,6 @@ function buildCard(
   };
 }
 
-async function sendAndFetchReply(interaction, payload) {
-  if (interaction.replied || interaction.deferred) {
-    return await interaction.followUp(payload);
-  }
-  const response = await interaction.reply({ ...payload, withResponse: true });
-  return response.resource?.message || response;
-}
-
 export async function execute(interaction, client) {
   try {
     const sender = interaction.user;
@@ -128,7 +112,6 @@ export async function execute(interaction, client) {
       const payload = buildCard(
         "Biting the air? Mention someone to bite.",
         null,
-        [],
         EMBED_COLORS.WARNING,
       );
       return interaction.reply({ ...payload, flags: 32832 });
@@ -142,12 +125,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(
-        randomRoast,
-        null,
-        [],
-        EMBED_COLORS.WARNING,
-      );
+      const selfPayload = buildCard(randomRoast, null, EMBED_COLORS.WARNING);
       return interaction.reply(selfPayload);
     }
 
@@ -159,7 +137,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         tarsRoasts[Math.floor(Math.random() * tarsRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     } else if (target.bot) {
       const botRoasts = [
@@ -169,7 +147,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         botRoasts[Math.floor(Math.random() * botRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     }
 
@@ -179,66 +157,13 @@ export async function execute(interaction, client) {
     const phrase = getRandomItem(PHRASES);
     const gifUrl = await fetchAnimeGif("bite");
 
-    const buttons = [
-      {
-        type: 2,
-        custom_id: `bite_back_${target.id}`,
-        label: "Bite Back 🦷",
-        style: 2,
-      },
-    ];
-
     const content = `**${senderShortName}** bit **${targetShortName}**!! ${phrase}`;
-    const initialPayload = buildCard(
-      content,
-      gifUrl,
-      buttons,
-      EMBED_COLORS.RED,
-    );
+    const payload = buildCard(content, gifUrl, EMBED_COLORS.RED);
 
-    const response = await sendAndFetchReply(interaction, initialPayload);
-
-    if (
-      !response ||
-      typeof response.createMessageComponentCollector !== "function"
-    )
-      return;
-
-    const collector = response.createMessageComponentCollector({
-      componentType: ComponentType.Button,
-      time: 86400000,
-    });
-
-    collector.on("collect", async (i) => {
-      if (i.user.id !== target.id) {
-        return i.reply({
-          content: `Back off! This isn't your bite fight.`,
-          flags: 64,
-        });
-      }
-
-      await i.deferUpdate();
-
-      const biterUser = i.user;
-      const biterMember = i.member;
-      const biterShortName = getShortDisplayName(biterUser, biterMember);
-      const backPhrase = getRandomItem(BACK_PHRASES);
-
-      let newGif = await fetchAnimeGif("bite");
-      if (newGif && newGif === gifUrl) {
-        newGif = (await fetchAnimeGif("bite")) || newGif;
-      }
-
-      const replyContent = `**${biterShortName}** bit **${senderShortName}** back!! ${backPhrase}`;
-      const replyPayload = buildCard(
-        replyContent,
-        newGif,
-        [],
-        EMBED_COLORS.RED,
-      );
-
-      await i.followUp(replyPayload);
-    });
+    if (interaction.replied || interaction.deferred) {
+      return await interaction.followUp(payload);
+    }
+    return await interaction.reply(payload);
   } catch (err) {
     logger.error("Error in Bite command handler:", err);
     Sentry.captureException(err);

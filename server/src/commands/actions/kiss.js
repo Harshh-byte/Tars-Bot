@@ -1,4 +1,3 @@
-import { ComponentType } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../utils/embeds.js";
@@ -25,13 +24,6 @@ const PHRASES = [
   "Sweet!",
   "How lovely!",
   "Sealed with a kiss!",
-];
-
-const BACK_PHRASES = [
-  "Kissed right back!",
-  "Couldn't let them have the last kiss!",
-  "Sparks flying!",
-  "Mutual affection!",
 ];
 
 function getRandomItem(arr) {
@@ -98,14 +90,6 @@ function buildCard(
   };
 }
 
-async function sendAndFetchReply(interaction, payload) {
-  if (interaction.replied || interaction.deferred) {
-    return await interaction.followUp(payload);
-  }
-  const response = await interaction.reply({ ...payload, withResponse: true });
-  return response.resource?.message || response;
-}
-
 export async function execute(interaction, client) {
   try {
     const sender = interaction.user;
@@ -129,7 +113,6 @@ export async function execute(interaction, client) {
       const payload = buildCard(
         "Kissing the ghost next to you? Mention someone.",
         null,
-        [],
         EMBED_COLORS.WARNING,
       );
       return interaction.reply({ ...payload, flags: 32832 });
@@ -143,12 +126,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(
-        randomRoast,
-        null,
-        [],
-        EMBED_COLORS.WARNING,
-      );
+      const selfPayload = buildCard(randomRoast, null, EMBED_COLORS.WARNING);
       return interaction.reply(selfPayload);
     }
 
@@ -160,7 +138,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         tarsRoasts[Math.floor(Math.random() * tarsRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     } else if (target.bot) {
       const botRoasts = [
@@ -170,7 +148,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         botRoasts[Math.floor(Math.random() * botRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     }
 
@@ -180,66 +158,13 @@ export async function execute(interaction, client) {
     const phrase = getRandomItem(PHRASES);
     const gifUrl = await fetchAnimeGif("kiss");
 
-    const buttons = [
-      {
-        type: 2,
-        custom_id: `kiss_back_${target.id}`,
-        label: "Kiss Back 💋",
-        style: 2,
-      },
-    ];
-
     const content = `**${senderShortName}** kissed **${targetShortName}**! ${phrase}`;
-    const initialPayload = buildCard(
-      content,
-      gifUrl,
-      buttons,
-      EMBED_COLORS.RED,
-    );
+    const payload = buildCard(content, gifUrl, EMBED_COLORS.RED);
 
-    const response = await sendAndFetchReply(interaction, initialPayload);
-
-    if (
-      !response ||
-      typeof response.createMessageComponentCollector !== "function"
-    )
-      return;
-
-    const collector = response.createMessageComponentCollector({
-      componentType: ComponentType.Button,
-      time: 86400000,
-    });
-
-    collector.on("collect", async (i) => {
-      if (i.user.id !== target.id) {
-        return i.reply({
-          content: `Back off, creep! Nobody asked for your input.`,
-          flags: 64,
-        });
-      }
-
-      await i.deferUpdate();
-
-      const kisserUser = i.user;
-      const kisserMember = i.member;
-      const kisserShortName = getShortDisplayName(kisserUser, kisserMember);
-      const backPhrase = getRandomItem(BACK_PHRASES);
-
-      let newGif = await fetchAnimeGif("kiss");
-      if (newGif && newGif === gifUrl) {
-        newGif = (await fetchAnimeGif("kiss")) || newGif;
-      }
-
-      const replyContent = `**${kisserShortName}** kissed **${senderShortName}** back! ${backPhrase}`;
-      const replyPayload = buildCard(
-        replyContent,
-        newGif,
-        [],
-        EMBED_COLORS.RED,
-      );
-
-      await i.followUp(replyPayload);
-    });
+    if (interaction.replied || interaction.deferred) {
+      return await interaction.followUp(payload);
+    }
+    return await interaction.reply(payload);
   } catch (err) {
     logger.error("Error in Kiss command handler:", err);
     Sentry.captureException(err);

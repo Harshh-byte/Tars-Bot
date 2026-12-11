@@ -1,4 +1,3 @@
-import { ComponentType } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../utils/embeds.js";
@@ -23,13 +22,6 @@ const PHRASES = [
   "Right across the face!",
   "Ouch!! That sounded personal!",
   "Stay in your lane!",
-];
-
-const BACK_PHRASES = [
-  "Returned with interest!",
-  "Did not let that slide!",
-  "An eye for an eye!",
-  "Taste your own medicine!",
 ];
 
 function getRandomItem(arr) {
@@ -96,14 +88,6 @@ function buildCard(
   };
 }
 
-async function sendAndFetchReply(interaction, payload) {
-  if (interaction.replied || interaction.deferred) {
-    return await interaction.followUp(payload);
-  }
-  const response = await interaction.reply({ ...payload, withResponse: true });
-  return response.resource?.message || response;
-}
-
 export async function execute(interaction, client) {
   try {
     const sender = interaction.user;
@@ -127,7 +111,6 @@ export async function execute(interaction, client) {
       const payload = buildCard(
         "Air slapping? Mention someone to hit.",
         null,
-        [],
         EMBED_COLORS.WARNING,
       );
       return interaction.reply({ ...payload, flags: 32832 });
@@ -141,12 +124,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(
-        randomRoast,
-        null,
-        [],
-        EMBED_COLORS.WARNING,
-      );
+      const selfPayload = buildCard(randomRoast, null, EMBED_COLORS.WARNING);
       return interaction.reply(selfPayload);
     }
 
@@ -158,7 +136,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         tarsRoasts[Math.floor(Math.random() * tarsRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     } else if (target.bot) {
       const botRoasts = [
@@ -168,7 +146,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         botRoasts[Math.floor(Math.random() * botRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     }
 
@@ -178,66 +156,13 @@ export async function execute(interaction, client) {
     const phrase = getRandomItem(PHRASES);
     const gifUrl = await fetchAnimeGif("slap");
 
-    const buttons = [
-      {
-        type: 2,
-        custom_id: `slap_back_${target.id}`,
-        label: "Slap Back 👋🏻",
-        style: 2,
-      },
-    ];
-
     const content = `**${senderShortName}** slapped **${targetShortName}**!! ${phrase}`;
-    const initialPayload = buildCard(
-      content,
-      gifUrl,
-      buttons,
-      EMBED_COLORS.ORANGE,
-    );
+    const payload = buildCard(content, gifUrl, EMBED_COLORS.ORANGE);
 
-    const response = await sendAndFetchReply(interaction, initialPayload);
-
-    if (
-      !response ||
-      typeof response.createMessageComponentCollector !== "function"
-    )
-      return;
-
-    const collector = response.createMessageComponentCollector({
-      componentType: ComponentType.Button,
-      time: 86400000,
-    });
-
-    collector.on("collect", async (i) => {
-      if (i.user.id !== target.id) {
-        return i.reply({
-          content: `Keep your hands to yourself! Nobody asked you to catch hands.`,
-          flags: 64,
-        });
-      }
-
-      await i.deferUpdate();
-
-      const slapperUser = i.user;
-      const slapperMember = i.member;
-      const slapperShortName = getShortDisplayName(slapperUser, slapperMember);
-      const backPhrase = getRandomItem(BACK_PHRASES);
-
-      let newGif = await fetchAnimeGif("slap");
-      if (newGif && newGif === gifUrl) {
-        newGif = (await fetchAnimeGif("slap")) || newGif;
-      }
-
-      const replyContent = `**${slapperShortName}** slapped **${senderShortName}** back!! ${backPhrase}`;
-      const replyPayload = buildCard(
-        replyContent,
-        newGif,
-        [],
-        EMBED_COLORS.ORANGE,
-      );
-
-      await i.followUp(replyPayload);
-    });
+    if (interaction.replied || interaction.deferred) {
+      return await interaction.followUp(payload);
+    }
+    return await interaction.reply(payload);
   } catch (err) {
     logger.error("Error in Slap command handler:", err);
     Sentry.captureException(err);

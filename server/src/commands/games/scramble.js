@@ -101,7 +101,10 @@ function generateHint(word) {
     .join(" ");
 }
 
-async function sendAndFetchReply(interaction, payload) {
+async function sendAndFetchReply(interaction, payload, isNextRound = false) {
+  if (isNextRound && interaction.channel?.send) {
+    return await interaction.channel.send(payload).catch(() => null);
+  }
   if (interaction.replied || interaction.deferred) {
     return await interaction.followUp(payload).catch(() => null);
   }
@@ -203,6 +206,23 @@ export async function execute(interaction) {
 
     const category = interaction.options?.getString("category") || "general";
     const difficulty = interaction.options?.getString("difficulty");
+    await startScrambleGame(interaction, category, difficulty, false);
+  } catch (err) {
+    logger.error("Error in Word Scramble command handler:", err);
+    Sentry.captureException(err);
+  }
+}
+
+async function startScrambleGame(
+  interaction,
+  category = "general",
+  difficulty = null,
+  isNextRound = false,
+) {
+  try {
+    const channel = interaction.channel;
+    if (!channel || activeGamesMap.has(channel.id)) return;
+
     const wordData = await fetchScrambleWord(category, difficulty);
     const originalWord = wordData.word;
     const scrambled = wordData.scrambled || scrambleWord(originalWord);
@@ -265,7 +285,11 @@ export async function execute(interaction) {
       ],
     };
 
-    const gameMsg = await sendAndFetchReply(interaction, initialPayload);
+    const gameMsg = await sendAndFetchReply(
+      interaction,
+      initialPayload,
+      isNextRound,
+    );
     if (!gameMsg) {
       activeGamesMap.delete(channel.id);
       return;
@@ -369,6 +393,10 @@ export async function execute(interaction) {
             },
           ],
         });
+
+        setTimeout(() => {
+          startScrambleGame(interaction, category, difficulty, true);
+        }, 2500);
       }
     });
 
@@ -411,6 +439,9 @@ export async function execute(interaction) {
             ],
           })
           .catch(() => null);
+        setTimeout(() => {
+          startScrambleGame(interaction, category, difficulty, true);
+        }, 2500);
         return;
       }
 
@@ -495,6 +526,10 @@ export async function execute(interaction) {
             },
           ],
         });
+
+        setTimeout(() => {
+          startScrambleGame(interaction, category, difficulty, true);
+        }, 2500);
       }
     });
 

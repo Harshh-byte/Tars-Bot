@@ -129,11 +129,6 @@ export async function execute(interaction) {
                 ],
               },
               {
-                type: 14,
-                divider: true,
-                spacing: 1,
-              },
-              {
                 type: 10,
                 content: "-# Min 3 players required. Max 15 players.",
               },

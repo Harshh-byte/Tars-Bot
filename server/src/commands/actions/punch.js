@@ -1,4 +1,3 @@
-import { ComponentType } from "discord.js";
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { EMBED_COLORS } from "../../utils/embeds.js";
@@ -23,13 +22,6 @@ const PHRASES = [
   "That gotta leave a mark!",
   "Oof! Brutal hit!",
   "Sent flying!",
-];
-
-const BACK_PHRASES = [
-  "Returned with double the force!",
-  "Threw a counter punch!",
-  "Never saw it coming!",
-  "Paid back in full!",
 ];
 
 function getRandomItem(arr) {
@@ -96,14 +88,6 @@ function buildCard(
   };
 }
 
-async function sendAndFetchReply(interaction, payload) {
-  if (interaction.replied || interaction.deferred) {
-    return await interaction.followUp(payload);
-  }
-  const response = await interaction.reply({ ...payload, withResponse: true });
-  return response.resource?.message || response;
-}
-
 export async function execute(interaction, client) {
   try {
     const sender = interaction.user;
@@ -127,7 +111,6 @@ export async function execute(interaction, client) {
       const payload = buildCard(
         "Shadowboxing? Mention someone to punch.",
         null,
-        [],
         EMBED_COLORS.WARNING,
       );
       return interaction.reply({ ...payload, flags: 32832 });
@@ -141,12 +124,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         selfRoasts[Math.floor(Math.random() * selfRoasts.length)];
-      const selfPayload = buildCard(
-        randomRoast,
-        null,
-        [],
-        EMBED_COLORS.WARNING,
-      );
+      const selfPayload = buildCard(randomRoast, null, EMBED_COLORS.WARNING);
       return interaction.reply(selfPayload);
     }
 
@@ -158,7 +136,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         tarsRoasts[Math.floor(Math.random() * tarsRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     } else if (target.bot) {
       const botRoasts = [
@@ -168,7 +146,7 @@ export async function execute(interaction, client) {
       ];
       const randomRoast =
         botRoasts[Math.floor(Math.random() * botRoasts.length)];
-      const botPayload = buildCard(randomRoast, null, [], EMBED_COLORS.ERROR);
+      const botPayload = buildCard(randomRoast, null, EMBED_COLORS.ERROR);
       return interaction.reply(botPayload);
     }
 
@@ -178,66 +156,13 @@ export async function execute(interaction, client) {
     const phrase = getRandomItem(PHRASES);
     const gifUrl = await fetchAnimeGif("punch");
 
-    const buttons = [
-      {
-        type: 2,
-        custom_id: `punch_back_${target.id}`,
-        label: "Punch Back 👊🏻",
-        style: 2,
-      },
-    ];
-
     const content = `**${senderShortName}** punched **${targetShortName}**!! ${phrase}`;
-    const initialPayload = buildCard(
-      content,
-      gifUrl,
-      buttons,
-      EMBED_COLORS.DARK_RED,
-    );
+    const payload = buildCard(content, gifUrl, EMBED_COLORS.DARK_RED);
 
-    const response = await sendAndFetchReply(interaction, initialPayload);
-
-    if (
-      !response ||
-      typeof response.createMessageComponentCollector !== "function"
-    )
-      return;
-
-    const collector = response.createMessageComponentCollector({
-      componentType: ComponentType.Button,
-      time: 86400000,
-    });
-
-    collector.on("collect", async (i) => {
-      if (i.user.id !== target.id) {
-        return i.reply({
-          content: `Sit down before you get hit too!`,
-          flags: 64,
-        });
-      }
-
-      await i.deferUpdate();
-
-      const puncherUser = i.user;
-      const puncherMember = i.member;
-      const puncherShortName = getShortDisplayName(puncherUser, puncherMember);
-      const backPhrase = getRandomItem(BACK_PHRASES);
-
-      let newGif = await fetchAnimeGif("punch");
-      if (newGif && newGif === gifUrl) {
-        newGif = (await fetchAnimeGif("punch")) || newGif;
-      }
-
-      const replyContent = `**${puncherShortName}** punched **${senderShortName}** back!! ${backPhrase}`;
-      const replyPayload = buildCard(
-        replyContent,
-        newGif,
-        [],
-        EMBED_COLORS.DARK_RED,
-      );
-
-      await i.followUp(replyPayload);
-    });
+    if (interaction.replied || interaction.deferred) {
+      return await interaction.followUp(payload);
+    }
+    return await interaction.reply(payload);
   } catch (err) {
     logger.error("Error in Punch command handler:", err);
     Sentry.captureException(err);

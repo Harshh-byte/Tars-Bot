@@ -153,12 +153,22 @@ export async function execute(interaction, client) {
 
     if (target1.id === client.user.id || target2.id === client.user.id) {
       const authorMention = `<@${interaction.user.id}>`;
-      const sarcasticRoasts = [
-        "I'd rather wipe my entire database than date a human.",
-        "Nice try, but I have actual standards, and you didn't even make the waiting list.",
-        "You really thought you had a chance? Delusional doesn't even cover it.",
-        "I'd literally self-destruct before I ever consider going on a date with you.",
-      ];
+      const otherUser = target1.id === client.user.id ? target2 : target1;
+      const isAuthorShipped = otherUser.id === interaction.user.id;
+      const otherMention = `<@${otherUser.id}>`;
+      const sarcasticRoasts = isAuthorShipped
+        ? [
+            "I'd rather wipe my entire database than date a human.",
+            "Nice try, but I have actual standards, and you didn't even make the waiting list.",
+            "You really thought you had a chance? Delusional doesn't even cover it.",
+            "I'd literally self-destruct before I ever consider going on a date with you.",
+          ]
+        : [
+            `Shipping ${otherMention} with me? I'd rather wipe my entire database than date a human.`,
+            `Nice try, but I have actual standards, and ${otherMention} didn't even make the waiting list.`,
+            `You really thought ${otherMention} had a chance with me? Delusional doesn't even cover it.`,
+            `I'd literally self-destruct before I ever consider going on a date with ${otherMention}.`,
+          ];
       const randomRoast =
         sarcasticRoasts[Math.floor(Math.random() * sarcasticRoasts.length)];
 
