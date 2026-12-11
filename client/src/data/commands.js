@@ -329,6 +329,14 @@ export const commands = [
     badgeColor: "text-ds-blurple bg-ds-blurple/10",
   },
   {
+    trigger: "/lick",
+    category: "actions",
+    title: "Lick",
+    description: "Lick someone.",
+    badge: "Actions",
+    badgeColor: "text-ds-blurple bg-ds-blurple/10",
+  },
+  {
     trigger: "/prefix",
     category: "util",
     title: "Prefix",
