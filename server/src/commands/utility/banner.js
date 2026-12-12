@@ -72,34 +72,18 @@ export async function execute(interaction, client) {
     const bannerUrl = fetchedUser.bannerURL({ size: 4096 });
 
     if (!bannerUrl) {
-      if (fetchedUser.hexAccentColor) {
-        return interaction.reply({
-          flags: 32832,
-          components: [
-            {
-              type: 17,
-              accent_color: fetchedUser.accentColor || EMBED_COLORS.WHITE,
-              components: [
-                {
-                  type: 10,
-                  content: `### ${displayName}'s Banner\n> **Color:** \`${fetchedUser.hexAccentColor}\``,
-                },
-              ],
-            },
-          ],
-        });
-      }
-
+      const colorHex = fetchedUser.hexAccentColor || "#0099ff";
+      const colorInt = fetchedUser.accentColor || 0x0099ff;
       return interaction.reply({
-        flags: 32832,
+        flags: 32768,
         components: [
           {
             type: 17,
-            accent_color: EMBED_COLORS.WARNING,
+            accent_color: colorInt,
             components: [
               {
                 type: 10,
-                content: `${EMOJIS.Warning} **${displayName}** does not have a profile banner.`,
+                content: `### ${displayName}'s Banner\n> **Color:** \`${colorHex}\``,
               },
             ],
           },
