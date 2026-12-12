@@ -116,7 +116,7 @@ export default function FAQs() {
                       {line}
                     </span>
                     <span className="font-body font-bold text-sm sm:text-base text-ds-text flex-1 group-hover:text-ds-blurple transition-colors">
-                      {item.q}
+                      {item.question}
                     </span>
                     <ChevronRight
                       className={`w-4 h-4 text-ds-muted transition-transform duration-200 mt-1 shrink-0 ${
@@ -134,7 +134,7 @@ export default function FAQs() {
                   >
                     <div className="overflow-hidden">
                       <p className="font-body text-xs sm:text-sm text-ds-muted pb-4 pl-8 pr-2 leading-relaxed">
-                        {item.a}
+                        {item.answer}
                       </p>
                     </div>
                   </div>

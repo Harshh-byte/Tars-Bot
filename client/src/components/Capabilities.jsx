@@ -2,11 +2,12 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  Sparkles,
+  Flame,
   Gamepad2,
   PartyPopper,
   Shield,
   MessageSquare,
+  Users,
 } from "lucide-react";
 import SpotlightCard from "./ui/SpotlightCard";
 
@@ -14,11 +15,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 const capabilities = [
   {
-    icon: Sparkles,
+    icon: Flame,
     title: "Maximum Sarcasm",
     description:
       "Engineered with zero chill. Advanced dry humor that roasts your server into submission with surgical emotional precision.",
-    span: true,
     spotlightColor: "rgba(88, 101, 242, 0.18)",
     iconColor: "text-ds-blurple",
   },
@@ -51,9 +51,16 @@ const capabilities = [
     title: "Dynamic Banter",
     description:
       "Context-aware comebacks that analyze ongoing threads and deliver perfectly timed chaos.",
-    span: true,
     spotlightColor: "rgba(237, 66, 69, 0.18)",
     iconColor: "text-ds-red",
+  },
+  {
+    icon: Users,
+    title: "Family & Actions",
+    description:
+      "Marry, adopt, disown, or slap your friends with interactive family trees and action GIFs.",
+    spotlightColor: "rgba(0, 184, 217, 0.18)",
+    iconColor: "text-cyan-400",
   },
 ];
 
@@ -133,9 +140,7 @@ export default function Capabilities() {
               <SpotlightCard
                 key={cap.title}
                 data-cursor="link"
-                className={`bento-card-animate custom-card flex flex-col gap-6 items-start ${
-                  cap.span ? "md:col-span-2 md:flex-row" : "md:gap-4"
-                }`}
+                className="bento-card-animate custom-card flex flex-col gap-4 items-start"
                 spotlightColor={cap.spotlightColor}
               >
                 <div
@@ -143,7 +148,7 @@ export default function Capabilities() {
                 >
                   <Icon className="w-8 h-8" aria-hidden="true" />
                 </div>
-                <div className={cap.span ? "flex-1" : undefined}>
+                <div>
                   <h3 className="font-body text-xl font-bold tracking-tight text-ds-text mb-1.5">
                     {cap.title}
                   </h3>
