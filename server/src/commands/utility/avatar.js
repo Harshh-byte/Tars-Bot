@@ -100,7 +100,7 @@ export async function execute(interaction, client) {
                 {
                   type: 2,
                   style: 5,
-                  label: "Open Full Image",
+                  label: "Open Full Avatar",
                   url: avatarUrl,
                 },
               ],

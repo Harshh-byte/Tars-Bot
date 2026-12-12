@@ -393,6 +393,14 @@ export const commands = [
     badgeColor: "text-ds-green bg-ds-green/10",
   },
   {
+    trigger: "/banner",
+    category: "util",
+    title: "Banner",
+    description: "View a user's banner.",
+    badge: "Utility",
+    badgeColor: "text-ds-green bg-ds-green/10",
+  },
+  {
     trigger: "/about",
     category: "util",
     title: "About",

@@ -180,6 +180,7 @@ const modulesCatalog = {
         desc: "Schedule automated memes.",
       },
       { name: "Avatar", cmd: "avatar", desc: "View a user's avatar." },
+      { name: "Banner", cmd: "banner", desc: "View a user's banner." },
       { name: "Help", cmd: "help", desc: "View command list." },
       {
         name: "NASA APOD",

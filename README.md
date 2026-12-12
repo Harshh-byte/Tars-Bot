@@ -23,7 +23,7 @@ A sharp-witted, modern Discord bot built with **Discord.js v14**, **Node.js**, *
 
 | Category    | Commands                                                                                                                                                                         | Description                      |
 | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------- |
-| **Utility** | `/about`, `/apod`, `/avatar`, `/help`, `/ping`, `/prefix`, `/remind`, `/reminders`, `/serverinfo`, `/userinfo`                                                                   | Server tools and utilities       |
+| **Utility** | `/about`, `/apod`, `/avatar`, `/banner`, `/help`, `/ping`, `/prefix`, `/remind`, `/reminders`, `/serverinfo`, `/userinfo` | Server tools and utilities |
 | **Actions** | `/bite`, `/bonk`, `/hug`, `/kick`, `/kill`, `/kiss`, `/lick`, `/pat`, `/poke`, `/punch`, `/slap`                                                                                 | Roleplay & social interactions   |
 | **Games**   | `/flag`, `/flip`, `/impostor`, `/leaderboard`, `/nhie`, `/para`, `/pokemon`, `/roll`, `/rps`, `/scramble`, `/tod`, `/ttt`, `/wyr`                                                | Interactive games & scoreboards  |
 | **Fun**     | `/adopt`, `/autism`, `/bitches`, `/disown`, `/divorce`, `/family`, `/gay`, `/iq`, `/lesbian`, `/marry`, `/meme`, `/pp`, `/roast`, `/runaway`, `/ship`, `/simp`, `/tree`, `/wish` | Entertainment & social commands  |
