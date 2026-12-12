@@ -645,7 +645,14 @@ app.get("/", (req, res) => {
 });
 app.listen(process.env.PORT);
 
-client.login(process.env.DISCORD_BOT_TOKEN).catch((err) => {
-  logger.error("Failed to login to Discord client:", err);
-  Sentry.captureException(err);
-});
+console.log("Attempting Discord login, token present:", Boolean(process.env.DISCORD_BOT_TOKEN));
+client
+  .login(process.env.DISCORD_BOT_TOKEN)
+  .then(() => {
+    console.log("Discord login promise resolved.");
+  })
+  .catch((err) => {
+    console.error("Failed to login to Discord client:", err);
+    logger.error("Failed to login to Discord client:", err);
+    Sentry.captureException(err);
+  });
