@@ -2,7 +2,6 @@ import {
   Events,
   ChannelType,
   PermissionFlagsBits,
-  EmbedBuilder,
 } from "discord.js";
 import { createWelcomePayload } from "../utils/welcomeMessage.js";
 import logger from "../utils/logger.js";
@@ -61,24 +60,41 @@ export async function execute(guild, client) {
         const ownerName =
           guildOwner?.user?.tag || guildOwner?.user?.username || "Unknown";
 
-        const ownerEmbed = new EmbedBuilder()
-          .setColor("#2ecc71")
-          .setTitle(`${EMOJIS.Enter} Joined a Server!`)
-          .setDescription(
-            `### ${guild.name}\n\n` +
-              `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
-              `> • **Owner:** \`${ownerName}\`\n` +
-              `> • **Servers:** \`${totalGuilds}\``,
-          )
-          .setFooter({ text: `Server #${totalGuilds} • ID: ${guild.id}` });
+        const bodyText =
+          `### ${EMOJIS.Enter} Joined a Server!\n` +
+          `**${guild.name}**\n\n` +
+          `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
+          `> • **Owner:** \`${ownerName}\`\n` +
+          `> • **Servers:** \`${totalGuilds}\`\n\n` +
+          `-# Server #${totalGuilds} • ID: ${guild.id}`;
 
-        if (guildIcon) {
-          ownerEmbed.setThumbnail(guildIcon);
-        }
+        const cardComponents = guildIcon
+          ? [
+              {
+                type: 9,
+                components: [{ type: 10, content: bodyText }],
+                accessory: {
+                  type: 11,
+                  media: { url: guildIcon },
+                },
+              },
+            ]
+          : [{ type: 10, content: bodyText }];
 
-        await owner.send({ embeds: [ownerEmbed] }).catch((err) => {
-          logger.warn("Failed to send join DM to owner:", err);
-        });
+        await owner
+          .send({
+            flags: 32768,
+            components: [
+              {
+                type: 17,
+                accent_color: 0x2ecc71,
+                components: cardComponents,
+              },
+            ],
+          })
+          .catch((err) => {
+            logger.warn("Failed to send join DM to owner:", err);
+          });
       } catch (err) {
         logger.warn("Could not send join notification to bot owner DM:", err);
       }

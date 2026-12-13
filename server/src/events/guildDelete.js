@@ -1,4 +1,4 @@
-import { Events, EmbedBuilder } from "discord.js";
+import { Events } from "discord.js";
 import logger from "../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { deleteServerData } from "../services/database.js";
@@ -28,26 +28,41 @@ export async function execute(guild, client) {
         const ownerName =
           guildOwner?.user?.tag || guildOwner?.user?.username || "Unknown";
 
-        const ownerEmbed = new EmbedBuilder()
-          .setColor("#ed4245")
-          .setTitle(`${EMOJIS.Exit} ${titleText}`)
-          .setDescription(
-            `### ${guild.name}\n\n` +
-              `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
-              `> • **Owner:** \`${ownerName}\`\n` +
-              `> • **Servers:** \`${totalGuilds}\``,
-          )
-          .setFooter({
-            text: `${totalGuilds} Servers Remaining • ID: ${guild.id}`,
+        const bodyText =
+          `### ${EMOJIS.Exit} ${titleText}\n` +
+          `**${guild.name}**\n\n` +
+          `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
+          `> • **Owner:** \`${ownerName}\`\n` +
+          `> • **Servers:** \`${totalGuilds}\`\n\n` +
+          `-# ${totalGuilds} Servers Remaining • ID: ${guild.id}`;
+
+        const cardComponents = guildIcon
+          ? [
+              {
+                type: 9,
+                components: [{ type: 10, content: bodyText }],
+                accessory: {
+                  type: 11,
+                  media: { url: guildIcon },
+                },
+              },
+            ]
+          : [{ type: 10, content: bodyText }];
+
+        await owner
+          .send({
+            flags: 32768,
+            components: [
+              {
+                type: 17,
+                accent_color: 0xed4245,
+                components: cardComponents,
+              },
+            ],
+          })
+          .catch((err) => {
+            logger.warn("Failed to send leave DM to owner:", err);
           });
-
-        if (guildIcon) {
-          ownerEmbed.setThumbnail(guildIcon);
-        }
-
-        await owner.send({ embeds: [ownerEmbed] }).catch((err) => {
-          logger.warn("Failed to send leave DM to owner:", err);
-        });
       } catch (err) {
         logger.warn("Could not send leave notification to bot owner DM:", err);
       }
