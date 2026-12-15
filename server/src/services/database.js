@@ -120,9 +120,26 @@ export async function deleteUserData(serverId, userId) {
   await memberDoc(serverId, userId).delete();
 }
 
+export async function ensureServerDoc(serverId) {
+  if (!serverId) return;
+  await serverDoc(serverId).set(
+    { updatedAt: FieldValue.serverTimestamp() },
+    { merge: true },
+  );
+}
+
 export async function deleteServerData(serverId) {
   if (!serverId) throw new Error("serverId is required.");
   await db.recursiveDelete(serverDoc(serverId));
+}
+
+export async function cleanupOrphanedServers(activeGuildIds) {
+  const refs = await serversRef.listDocuments();
+  for (const ref of refs) {
+    if (!activeGuildIds.has(ref.id)) {
+      await db.recursiveDelete(ref);
+    }
+  }
 }
 
 export async function addFlagScore(

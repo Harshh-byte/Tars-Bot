@@ -1,4 +1,4 @@
-import { Events, EmbedBuilder } from "discord.js";
+import { Events } from "discord.js";
 import logger from "../utils/logger.js";
 
 export const name = Events.GuildMemberAdd;
@@ -14,30 +14,66 @@ export async function execute(member, client) {
 
     const messageContent = `Look who decided to show up <@${member.id}>.`;
 
-    const guildIcon = member.guild.iconURL({ dynamic: true, size: 512 });
     const userAvatar = member.user.displayAvatarURL({
       dynamic: true,
       size: 512,
     });
     const memberCount = member.guild.memberCount;
 
-    const embed = new EmbedBuilder()
-      .setColor("#7583ff")
-      .setAuthor({
-        name: member.guild.name,
-        iconURL: guildIcon || undefined,
-      })
-      .setThumbnail(userAvatar)
-      .setDescription(
-        `Thanks for joining **${member.guild.name}**!\n\n` +
-          `*Don't be a stranger, hop into chat before we assume you're an NPC!* <a:paimon_cookie:1167491163142500472>\n`,
-      )
-      .setFooter({ text: `Member #${memberCount} • Welcome!` });
+    const bodyText =
+      `${messageContent}\n\n` +
+      `### ${member.guild.name}\n` +
+      `Thanks for joining **${member.guild.name}**!\n\n` +
+      `*Don't be a stranger, hop into chat before we assume you're an NPC!* <a:paimon_cookie:1167491163142500472>\n\n` +
+      `-# Member #${memberCount} • Welcome!`;
 
     await member.send({
-      content: messageContent,
-      embeds: [embed],
+      flags: 32768,
+      components: [
+        {
+          type: 17,
+          accent_color: 0x7583ff,
+          components: [
+            {
+              type: 9,
+              components: [{ type: 10, content: bodyText }],
+              accessory: {
+                type: 11,
+                media: { url: userAvatar },
+              },
+            },
+          ],
+        },
+      ],
     });
+
+    if (process.env.OWNER_ID) {
+      const owner = await client.users
+        .fetch(process.env.OWNER_ID)
+        .catch(() => null);
+      if (owner) {
+        await owner
+          .send({
+            flags: 32768,
+            components: [
+              {
+                type: 17,
+                accent_color: 0xffffff,
+                components: [
+                  {
+                    type: 10,
+                    content:
+                      `### <a:Chatting:1558501408766951525> Welcome DM Sent\n` +
+                      `**User:** <@${member.id}>\n` +
+                      `**Members:** \`${memberCount}\``,
+                  },
+                ],
+              },
+            ],
+          })
+          .catch(() => {});
+      }
+    }
   } catch (error) {
     if (error.code === 50007) {
       logger.warn(

@@ -9,7 +9,7 @@ export const name = Events.GuildDelete;
 export async function execute(guild, client) {
   try {
     const isServerDeleted = guild.available === false;
-    const titleText = isServerDeleted ? "Server Deleted" : "Server Removed";
+    const titleText = isServerDeleted ? "Deleted" : "Removed";
 
     if (guild.id) {
       deleteServerData(guild.id).catch((err) => {
@@ -21,20 +21,27 @@ export async function execute(guild, client) {
       try {
         const owner = await client.users.fetch(process.env.OWNER_ID);
         const memberCount = guild.memberCount || 0;
-        const guildIcon = guild.iconURL?.({ dynamic: true, size: 512 }) || null;
+        const guildIcon =
+          guild.iconURL?.({ dynamic: true, size: 4096 }) || null;
         const guildOwner = await guild.fetchOwner?.().catch(() => null);
+        const ownerUser =
+          guildOwner?.user ||
+          (guild.ownerId
+            ? await client.users.fetch(guild.ownerId).catch(() => null)
+            : null);
         const totalGuilds = client.guilds.cache.size;
 
-        const ownerName =
-          guildOwner?.user?.tag || guildOwner?.user?.username || "Unknown";
+        const ownerName = ownerUser?.tag || ownerUser?.username || "Unknown";
+        const ownerDisplay = guild.ownerId
+          ? `<@${guild.ownerId}>`
+          : `\`${ownerName}\``;
 
         const bodyText =
-          `### ${EMOJIS.Exit} ${titleText}\n` +
-          `**${guild.name}**\n\n` +
+          `### ${EMOJIS.Exit} ${titleText}: ${guild.name}\n` +
+          `> • **ID:** \`${guild.id}\`\n` +
           `> • **Members:** \`${memberCount.toLocaleString()}\`\n` +
-          `> • **Owner:** \`${ownerName}\`\n` +
-          `> • **Servers:** \`${totalGuilds}\`\n\n` +
-          `-# ${totalGuilds} Servers Remaining • ID: ${guild.id}`;
+          `> • **Owner:** ${ownerDisplay}\n\n` +
+          `-# Servers Left: ${totalGuilds}`;
 
         const cardComponents = guildIcon
           ? [

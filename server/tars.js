@@ -522,6 +522,11 @@ client.once(Events.ClientReady, async (c) => {
   initReminderManager(client);
   initAutoMemeService(client);
   initAutoAvatarService(client);
+  import("./src/services/database.js")
+    .then(({ cleanupOrphanedServers }) =>
+      cleanupOrphanedServers(new Set(c.guilds.cache.keys())),
+    )
+    .catch((err) => logger.warn("Failed to cleanup orphaned servers:", err));
 
   const uniqueCommandsMap = new Map();
   for (const cmd of client.commands.values()) {
