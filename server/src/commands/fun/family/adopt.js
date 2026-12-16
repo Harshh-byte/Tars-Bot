@@ -4,7 +4,6 @@ import * as Sentry from "@sentry/node";
 import {
   getUserFamily,
   adoptChild,
-  getAllSiblings,
   getFullFamilyNetwork,
 } from "../../../services/database.js";
 import { EMOJI_IDS } from "../../../utils/emojis.js";

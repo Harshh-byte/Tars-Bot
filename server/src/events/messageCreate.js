@@ -1,4 +1,4 @@
-import { Events, EmbedBuilder } from "discord.js";
+import { Events } from "discord.js";
 import logger from "../utils/logger.js";
 import * as Sentry from "@sentry/node";
 import { checkCooldown } from "../utils/cooldowns.js";

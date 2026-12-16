@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Send, Hash, SendHorizontal, UserRound } from "lucide-react";
+import { Hash, SendHorizontal, UserRound } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 

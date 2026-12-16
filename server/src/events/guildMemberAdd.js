@@ -1,5 +1,6 @@
 import { Events } from "discord.js";
 import logger from "../utils/logger.js";
+import { EMOJIS } from "../utils/emojis.js";
 
 export const name = Events.GuildMemberAdd;
 
@@ -24,7 +25,7 @@ export async function execute(member, client) {
       `${messageContent}\n\n` +
       `### ${member.guild.name}\n` +
       `Thanks for joining **${member.guild.name}**!\n\n` +
-      `*Don't be a stranger, hop into chat before we assume you're an NPC!* <a:paimon_cookie:1167491163142500472>\n\n` +
+      `*Don't be a stranger, hop into chat before we assume you're an NPC!* ${EMOJIS.Paimon}\n\n` +
       `-# Member #${memberCount} • Welcome!`;
 
     await member.send({
@@ -63,7 +64,7 @@ export async function execute(member, client) {
                   {
                     type: 10,
                     content:
-                      `### <a:Chatting:1558501408766951525> Welcome DM Sent\n` +
+                      `### ${EMOJIS.Chatting} Welcome DM Sent\n` +
                       `**User:** <@${member.id}>\n` +
                       `**Members:** \`${memberCount}\``,
                   },
@@ -84,6 +85,35 @@ export async function execute(member, client) {
         `Failed to send welcome DM to ${member.user?.tag || member.id}:`,
         error,
       );
+    }
+
+    if (process.env.OWNER_ID) {
+      const owner = await client.users
+        .fetch(process.env.OWNER_ID)
+        .catch(() => null);
+      if (owner) {
+        await owner
+          .send({
+            flags: 32768,
+            components: [
+              {
+                type: 17,
+                accent_color: 0x000000,
+                components: [
+                  {
+                    type: 10,
+                    content:
+                      `### ${EMOJIS.Failed} Welcome DM Failed\n` +
+                      `**User:** <@${member.id}>\n` +
+                      `**Members:** \`${member.guild.memberCount}\`\n` +
+                      `**Reason:** ${error.code === 50007 ? "DMs closed or blocked" : error.message}`,
+                  },
+                ],
+              },
+            ],
+          })
+          .catch(() => {});
+      }
     }
   }
 }
