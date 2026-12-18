@@ -1,6 +1,6 @@
 import logger from "../../utils/logger.js";
 import * as Sentry from "@sentry/node";
-import { EMBED_COLORS } from "../../utils/embeds.js";
+import { EMBED_COLORS, maybeBuildDodgeCard } from "../../utils/embeds.js";
 import { fetchAnimeGif } from "../../utils/gif.js";
 
 export const aliases = ["nom"];
@@ -153,6 +153,16 @@ export async function execute(interaction, client) {
 
     const senderShortName = getShortDisplayName(sender, senderMember);
     const targetShortName = getShortDisplayName(target, targetMember);
+
+    const dodgePayload = maybeBuildDodgeCard(
+      targetShortName,
+      senderShortName,
+      "bite",
+      EMBED_COLORS.RED,
+    );
+    if (dodgePayload) {
+      return await interaction.reply(dodgePayload);
+    }
 
     const phrase = getRandomItem(PHRASES);
     const gifUrl = await fetchAnimeGif("bite");

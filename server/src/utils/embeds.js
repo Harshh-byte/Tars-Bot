@@ -26,3 +26,27 @@ export function errorEmbed({ title = "Error", description, author }) {
   if (description) embed.setDescription(description);
   return embed;
 }
+
+export function maybeBuildDodgeCard(
+  targetName,
+  senderName,
+  actionNoun,
+  accentColor,
+) {
+  if (Math.random() >= 0.2) return null;
+  return {
+    flags: 32768,
+    components: [
+      {
+        type: 17,
+        accent_color: accentColor,
+        components: [
+          {
+            type: 10,
+            content: `**${targetName}** dodged **${senderName}**'s ${actionNoun}!`,
+          },
+        ],
+      },
+    ],
+  };
+}
